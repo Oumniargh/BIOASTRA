@@ -1,0 +1,66 @@
+{
+  "disclaimer": "SIMULATED MISSION DECISION-SUPPORT ONLY \u2014 NOT FOR REAL CLINICAL USE.",
+  "permitted_countermeasures": [
+    {
+      "action_id": "CM-01",
+      "name": "Circadian Blue-Enriched Lighting & Sleep Shift",
+      "indication": "Circadian_Sleep_Debt",
+      "required_resource": null,
+      "units_per_use": 0
+    },
+    {
+      "action_id": "CM-02",
+      "name": "Oral Electrolyte & Isotonic Hydration Protocol",
+      "indication": "Autonomic_Dehydration_Drift",
+      "required_resource": "electrolyte_packs",
+      "units_per_use": 2
+    },
+    {
+      "action_id": "CM-03",
+      "name": "EVA Stand-Down & Rest Reallocation",
+      "indication": "Systemic_Fatigue_Or_Early_Inflammation",
+      "required_resource": null,
+      "units_per_use": 0
+    },
+    {
+      "action_id": "CM-04",
+      "name": "Storm Shelter Relocation & Radioprotectant Protocol",
+      "indication": "Elevated_Radiation_Exposure",
+      "required_resource": "radioprotectant_doses",
+      "units_per_use": 1
+    },
+    {
+      "action_id": "CM-05",
+      "name": "Targeted Broad-Spectrum Bio-Protocol",
+      "indication": "Critical_Multivariate_Drift",
+      "required_resource": "antimicrobial_courses",
+      "units_per_use": 1
+    }
+  ],
+  "shipboard_inventory": {
+    "electrolyte_packs": 14,
+    "radioprotectant_doses": 6,
+    "antimicrobial_courses": 2,
+    "iv_hydration_kits": 3
+  },
+  "dtn_mission_profiles": [
+    {
+      "profile_id": "LEO_LINK",
+      "label": "Low-Earth Orbit Link",
+      "one_way_light_time_sec": 1,
+      "bandwidth_kbps": 10000
+    },
+    {
+      "profile_id": "MARS_22M",
+      "label": "Mars Deep-Space Link (22m Light Time)",
+      "one_way_light_time_sec": 1320,
+      "bandwidth_kbps": 32
+    },
+    {
+      "profile_id": "SOLAR_BLACKOUT",
+      "label": "Solar Conjunction Blackout",
+      "one_way_light_time_sec": 1320,
+      "bandwidth_kbps": 0
+    }
+  ]
+}
