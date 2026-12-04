@@ -1,3 +1,4 @@
+from app.routes import planner, status
 # app/main.py
 from contextlib import asynccontextmanager
 
@@ -17,6 +18,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="BioAstra - anomaly detection API", lifespan=lifespan)
 app.include_router(status.router)
+app.include_router(planner.router)
+app.include_router(planner.router, prefix="/api")     # the frontend calls /api/... (Vite proxies to :8000)
 app.include_router(auth.router)
 app.include_router(admin.router)
 
