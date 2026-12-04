@@ -67,3 +67,31 @@ INJECTED_DRIFT_FULL_EFFECT = {
     "sleep_hours_last_24h": -2.0,
 }
 INJECTED_DRIFT_RAMP_HOURS = 72    # hours the illness takes to reach its full effect
+
+# --- simulated clock ---
+CLOCK_DEFAULT_SPEED = 1.0         # simulated seconds per real second when the app starts
+CLOCK_MAX_SPEED = 3600.0          # 3600x = one simulated hour per real second
+CLOCK_START = MISSION_START       # where the simulated clock starts (ASSUMPTION: mentor to confirm)
+
+
+# --- countermeasure planner ---
+PLANNER_WORSENING_Z = 1.0         # a metric counts as "worsening" when its signed z-score is at least this
+RADIATION_TRIGGER_USV_H = 40.0    # ambient radiation above this = storm (data: normal <= 23.5, storm 99-107)
+CM05_MIN_WORSENING_METRICS = 4    # CM-05 needs a Critical status and at least this many worsening metrics
+CM03_MIN_WORSENING_METRICS = 3
+CM01_MAX_WORSENING_METRICS = 2    # sleep debt = sleep is worse and little else is
+# Protocols that need a minimum status. Others may be recommended from Advisory upwards.
+PROTOCOL_MIN_STATUS = {"CM-05": "Critical"}
+# Hours before the same protocol may be recommended again to the same astronaut (None = never repeat).
+PROTOCOL_REPEAT_AFTER_HOURS = {"CM-01": 24, "CM-02": 12, "CM-03": 24, "CM-04": 24, "CM-05": 72}
+# When several protocols match one astronaut, the first in this list is shown first.
+PROTOCOL_PRIORITY = ["CM-04", "CM-05", "CM-03", "CM-02", "CM-01"]
+DAY_LIGHTING_FIRST_HOUR = 7       # DAY_BLUE_ENRICHED from 07:00 to 20:59 (read from the cabin file), else night
+DAY_LIGHTING_LAST_HOUR = 20
+NORMAL_RADIATION_USV_H = 18.5     # used only when no cabin reading has been received yet
+
+# --- countermeasure planner: Earth escalation and saved state ---
+# Protocols that, when blocked for lack of supplies, produce a SUPPLY_ESCALATION for Earth (CM-05 is Rym's decision;
+# CM-04 added because a radiation storm with no radioprotectant left is just as unsafe. ASSUMPTION: mentor to confirm).
+ESCALATE_WHEN_BLOCKED = {"CM-04", "CM-05"}
+PLANNER_STATE_FILE = STATE_DIR / "planner_state.json"   # inventory + tasks + usage log (API restarts resume here)
