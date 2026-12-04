@@ -67,3 +67,11 @@ INJECTED_DRIFT_FULL_EFFECT = {
     "sleep_hours_last_24h": -2.0,
 }
 INJECTED_DRIFT_RAMP_HOURS = 72    # hours the illness takes to reach its full effect
+
+
+# --- database and authentication ---
+DB_FILE = STATE_DIR / "bioastra.db"       # SQLite file (data/state/ is git-ignored)
+SESSION_HOURS = 12                         # how long a login token stays valid
+PASSWORD_HASH_ITERATIONS = 240_000         # PBKDF2 work factor (tests lower it to run fast)
+DEMO_PASSWORD = "bioastra"                 # password of the seeded demo accounts - change before any real use
+MIN_PASSWORD_LENGTH = 8
