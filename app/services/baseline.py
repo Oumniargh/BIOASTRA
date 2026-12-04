@@ -26,7 +26,11 @@ class PersonalBaseline:
             self.variance + self.adaptation_rate * deviation * deviation
         )
 
-    # Used later to save and reload baselines
+    @property
+    def standard_deviation(self) -> float:
+        return float(np.sqrt(self.variance))
+
+    # Used to save and reload baselines
     def to_dict(self) -> dict:
         return {"mean": self.mean, "variance": self.variance,
                 "adaptation_rate": self.adaptation_rate}
