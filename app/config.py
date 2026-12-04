@@ -10,7 +10,7 @@ MISSION_START = "2026-11-10T00:00:00Z"
 STEP_MIN = 5  # sensor cadence in minutes
 
 
-# --- anomaly detection: baselines (Rym) ---
+# --- anomaly detection: baselines ---
 
 # For each metric: which direction of change is "worse" for the astronaut.
 # +1 = a rise is bad (e.g. heart rate), -1 = a drop is bad (e.g. HRV).
@@ -28,8 +28,42 @@ BASELINE_WARMUP_HOURS = 48        # hours of data used to build the initial base
 Z_SCORE_LIMIT = 6.0               # z-scores are clipped to +/- this value
 
 
-# --- anomaly detection: preprocessing (Rym) ---
+# --- anomaly detection: preprocessing ---
 EXERCISE_WINDOW_START_HOUR = 14.9   # daily exercise session (hour of the day, UTC)
 EXERCISE_WINDOW_END_HOUR = 16.1
 GLITCH_NEIGHBOURHOOD_SAMPLES = 25   # about 2 hours of 5-minute readings
 GLITCH_DEVIATION_FACTOR = 8.0       # how many "typical deviations" away counts as a glitch
+
+# --- anomaly detection: drift score and triage ---
+ADVISORY_SCORE_THRESHOLD = 1.5    # drift score above this = Advisory level
+CRITICAL_SCORE_THRESHOLD = 3.0    # drift score above this = Critical level
+PERSISTENCE_HOURS = 6             # hours in a row the score must stay high before escalating
+CUSUM_SLACK = 0.5                 # part of the score ignored when accumulating small shifts
+CUSUM_ALARM_LEVEL = 8.0           # accumulated shift above this = Advisory
+TOP_DRIVERS_COUNT = 3             # how many biomarkers to list as "drivers" of an alert
+
+
+# --- anomaly detection: learning gate ---
+RECENT_SCORE_HOURS = 12           # the learning gate looks at the average score of the last N hours
+LEARNING_SCORE_LIMIT = 1.0        # the baseline only learns while that average is below this
+LEARNING_METRIC_Z_LIMIT = 2.0     # ...and only for metrics whose own signed z-score is below this
+
+
+# --- storage ---
+STATE_DIR = ROOT / "data" / "state"
+STATE_FILE = STATE_DIR / "monitor_state.json"      # saved baselines (API restarts resume here)
+PROCESSED = ROOT / "data" / "processed"            # exported results (for the forecast teammate)
+
+
+# --- drift injection: a fake illness for testing and for the live demo ---
+# Size of the change reached at the END of the ramp when severity = 1.0.
+# Chosen to look like what AST-02 really goes through in the dataset (start vs end).
+INJECTED_DRIFT_FULL_EFFECT = {
+    "heart_rate_bpm": +16.0,
+    "hrv_rmssd_ms": -22.0,
+    "bp_systolic_mmhg": +7.0,
+    "spo2_pct": -1.8,
+    "core_temp_c": +0.8,
+    "sleep_hours_last_24h": -2.0,
+}
+INJECTED_DRIFT_RAMP_HOURS = 72    # hours the illness takes to reach its full effect
