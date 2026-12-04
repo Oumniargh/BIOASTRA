@@ -1,0 +1,55 @@
+{
+  "bio_rows_in": 30240,
+  "bio_timestamp_formats": {
+    "iso_z": 22065,
+    "space_minute": 6980,
+    "epoch": 1195
+  },
+  "bio_max_parsed_vs_grid_error_min": 0.0,
+  "bio_duplicates_dropped": 0,
+  "range_violations_heart_rate_bpm": 0,
+  "range_violations_hrv_rmssd_ms": 0,
+  "range_violations_bp_systolic_mmhg": 0,
+  "range_violations_bp_diastolic_mmhg": 0,
+  "range_violations_spo2_pct": 0,
+  "range_violations_core_temp_c": 0,
+  "range_violations_sleep_hours_last_24h": 0,
+  "range_violations_exercise_min_last_24h": 0,
+  "bp_inconsistent": 0,
+  "hrv_missing": 444,
+  "hrv_still_missing_after_fill": 0,
+  "bio_rows_per_crew": {
+    "AST-01": 6048,
+    "AST-02": 6048,
+    "AST-03": 6048,
+    "AST-04": 6048,
+    "AST-05": 6048
+  },
+  "bio_expected_rows_per_crew": 6048,
+  "bio_rows_out": 30240,
+  "cabin_rows_in": 6048,
+  "cabin_timestamp_formats": {
+    "iso_z": 4413,
+    "space_minute": 1396,
+    "epoch": 239
+  },
+  "radiation_baseline_usv_hr": 18.61,
+  "radiation_event_samples": 346,
+  "radiation_event_window_days": [
+    14.0,
+    15.198
+  ],
+  "cabin_rows_out": 6048,
+  "dtn_rows_in": 5500,
+  "dtn_duplicate_packet_ids": 0,
+  "dtn_priority_counts": {
+    "ROUTINE": 4849,
+    "ADVISORY": 561,
+    "CRITICAL": 90
+  },
+  "dtn_status_counts": {
+    "ACKNOWLEDGED": 5475,
+    "QUEUED": 25
+  },
+  "dtn_critical_not_acked": 0
+}
