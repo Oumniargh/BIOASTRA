@@ -2,7 +2,7 @@ import * as M from "./mock.js";
 import { getSpaceWeather, interpret } from "./spaceweather.js";
 
 // true = in-memory fake backend. false = real FastAPI calls to /api/... (see README for the endpoint list).
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 async function http(method, path, body) {
   const t = sessionStorage.getItem("ba_token");
