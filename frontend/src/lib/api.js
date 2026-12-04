@@ -1,0 +1,49 @@
+import * as M from "./mock.js";
+import { getSpaceWeather, interpret } from "./spaceweather.js";
+
+// true = in-memory fake backend. false = real FastAPI calls to /api/... (see README for the endpoint list).
+export const USE_MOCK = true;
+
+async function http(method, path, body) {
+  const t = sessionStorage.getItem("ba_token");
+  const r = await fetch("/api" + path, { method, headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.detail || `Request failed (${r.status}).`); }
+  return r.json();
+}
+const go = (mock, method, path, body) => (USE_MOCK ? M.wait(mock) : http(method, path, body));
+
+export const login = (u, p) => go(() => M.login(u, p), "POST", "/auth/login", { username: u, password: p });
+export const getCrew = () => go(M.crew, "GET", "/crew");
+export const getAstronaut = (id) => go(() => M.astronaut(id), "GET", `/crew/${id}`);
+export const getForecast = (id) => go(() => M.forecast(id), "GET", `/crew/${id}/forecast`);
+export const getCountermeasures = (id) => go(() => M.countermeasures(id), "GET", `/crew/${id}/countermeasures`);
+const me = () => { try { return JSON.parse(sessionStorage.getItem("ba_user"))?.name; } catch { return undefined; } };
+export const applyCountermeasure = (id, protocol, note = "") => go(() => M.assign(id, protocol, me() || "Medical team", note), "POST", `/crew/${id}/countermeasures/apply`, { protocol, note });
+export const sendRecommendation = (id, r) => go(() => M.recommend(id, r, me() || "Medical team"), "POST", `/crew/${id}/recommendations`, r);
+export const getInventory = () => go(M.inventory, "GET", "/inventory");
+export { getSpaceWeather };
+// The link starts from the backend (or mock) and is then adjusted by live conditions: a strong flare (NOAA R3+) means blackout,
+// and the DSN round-trip light time to Mars replaces the default delay.
+export const getLink = async () => {
+  const base = await go(M.link, "GET", "/comms/link"), sw = await getSpaceWeather(), i = interpret(sw), d = sw.dsn.value;
+  const out = { ...base };
+  if (d) { out.one_way_min = d.one_way_min; out.delay_source = `NASA DSN, ${d.target}`; }
+  if (i.blackout) { if (out.state !== "blackout") { out.state = "blackout"; out.blackout_ends_in_min = 60; out.next_window_in_min = 60; } out.blackout_source = `NOAA radio blackout R${i.r}, end time estimated`; }
+  return out;
+};
+export const getQueue = () => go(M.queue, "GET", "/comms/queue");
+export const ackAlert = (id) => go(() => M.ack(id), "POST", `/alerts/${id}/ack`);
+export const saveNotes = (id, notes) => go(() => M.saveNotes(id, notes), "PATCH", `/crew/${id}/notes`, { notes });
+export const inject = (b) => go(() => M.inject(b), "POST", "/scenario/inject", b);
+export const setTimeScale = (factor) => go(() => M.setFactor(factor), "POST", "/scenario/time-scale", { factor });
+export const getScenario = () => go(M.scenario, "GET", "/scenario");
+export const resetScenario = () => go(M.resetAll, "POST", "/scenario/reset", {});
+export const getUsers = () => go(M.users, "GET", "/admin/users");
+export const createUser = (u) => go(() => M.createUser(u), "POST", "/admin/users", u);
+export const toggleUser = (name) => go(() => M.toggleUser(name), "POST", `/admin/users/${name}/toggle`, {});
+export const getTasks = (id) => go(() => M.tasks(id), "GET", `/crew/${id}/tasks`);
+export const completeTask = (taskId, used) => go(() => M.completeTask(taskId, used), "POST", `/tasks/${taskId}/complete`, { used });
+export const logUse = (id, used) => go(() => M.logUse(id, used), "POST", "/supplies/use", { astronaut_id: id, used });
+export const getUsage = () => go(M.usage, "GET", "/supplies/usage");
+export const submitCheckin = (id, c) => go(() => M.checkin(id, c), "POST", `/crew/${id}/checkin`, c);

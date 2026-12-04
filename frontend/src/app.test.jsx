@@ -1,0 +1,126 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, expect, test, vi } from "vitest";
+import App from "./App.jsx";
+import { AuthProvider } from "./lib/auth.jsx";
+import * as M from "./lib/mock.js";
+import { byUrgency } from "./lib/format.js";
+import { canOpen, homeFor } from "./lib/access.js";
+
+const show = (path, user) => { sessionStorage.clear(); if (user) sessionStorage.setItem("ba_user", JSON.stringify(user));
+  return render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>); };
+beforeEach(() => { M.reset(); vi.restoreAllMocks(); });
+
+test("login fails with wrong password", async () => {
+  show("/login"); await userEvent.type(screen.getByLabelText(/username/i), "surgeon1"); await userEvent.type(screen.getByLabelText(/password/i), "nope");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/wrong username or password/i);
+});
+test("login succeeds and shows the crew", async () => {
+  show("/login"); await userEvent.type(screen.getByLabelText(/username/i), "surgeon1"); await userEvent.type(screen.getByLabelText(/password/i), "bioastra");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(await screen.findByText("Crew health")).toBeInTheDocument();
+});
+test("admin cannot see Acknowledge, medical can", async () => {
+  const { unmount } = show("/crew/AST-02", { username: "a", name: "A", role: "admin" });
+  await userEvent.click(await screen.findByRole("tab", { name: /file and alerts/i }));
+  expect(screen.queryByRole("button", { name: /acknowledge/i })).toBeNull(); unmount();
+  show("/crew/AST-02", { username: "m", name: "M", role: "medical" });
+  await userEvent.click(await screen.findByRole("tab", { name: /file and alerts/i }));
+  expect(screen.getByRole("button", { name: /acknowledge/i })).toBeInTheDocument();
+});
+test("non-admin visiting /scenario sees the role message", async () => {
+  show("/scenario", { username: "m", name: "M", role: "medical" });
+  expect(await screen.findByText(/your role can't do this/i)).toBeInTheDocument();
+});
+test("crew sorts critical first", () => {
+  const s = M.crew().sort(byUrgency).map((c) => c.status); expect(s[0]).toBe("critical"); expect(s.at(-1)).toBe("nominal");
+});
+test("why this status lists drivers", async () => {
+  show("/crew/AST-02", { username: "m", name: "M", role: "medical" });
+  expect(await screen.findByText(/heart-rate variability/i)).toBeInTheDocument(); expect(screen.getByText(/-45% vs own baseline/i)).toBeInTheDocument();
+});
+test("exhausted countermeasure cannot be applied", () => {
+  const c = M.countermeasures("AST-02").find((x) => x.protocol === "radiation_shelter");
+  expect(c.available).toBe(false); expect(() => M.assign("AST-02", "radiation_shelter")).toThrow(/exhausted/);
+});
+test("critical packet is first in the queue", () => { expect(M.queue().queue[0].priority).toBe("critical"); });
+test("scenario log advances through all steps", () => {
+  const t = Date.now(); const spy = vi.spyOn(Date, "now"); spy.mockReturnValue(t);
+  M.setFactor(600); M.inject({ astronaut_id: "AST-04", during_blackout: true });
+  expect(M.scenario().steps.every((s) => s.done)).toBe(false);
+  spy.mockReturnValue(t + 5000); const s = M.scenario();
+  expect(s.steps.every((x) => x.done)).toBe(true); expect(M.queue().delivered[0].sender).toBe("AST-04");
+});
+
+const astro = { username: "ast02", name: "Dr. Karim H.", role: "astronaut", astronaut_id: "AST-02" };
+test("astronaut cannot open another crew member's page", async () => {
+  show("/crew/AST-01", astro); expect(await screen.findByText(/your role can't do this/i)).toBeInTheDocument();
+});
+test("astronaut sees tasks, and Done leads to the supply log", async () => {
+  show("/me", astro); const done = await screen.findAllByRole("button", { name: /^done$/i });
+  await userEvent.click(done[0]);
+  expect(await screen.findByRole("heading", { name: /what did you use/i })).toBeInTheDocument();
+});
+test("completing a task subtracts the used supplies and closes the task", () => {
+  const t = M.tasks("AST-02").find((x) => x.protocol === "hydration"), before = M.inventory().find((i) => i.item === "electrolyte_packs").remaining;
+  M.completeTask(t.id, [{ item: "electrolyte_packs", qty: 2 }]);
+  expect(M.inventory().find((i) => i.item === "electrolyte_packs").remaining).toBe(before - 2);
+  expect(M.tasks("AST-02").find((x) => x.id === t.id).status).toBe("done");
+  expect(M.usage()[0].qty).toBe(2);
+});
+test("cannot log more supplies than are in stock", () => {
+  const t = M.tasks("AST-02").find((x) => x.protocol === "hydration");
+  expect(() => M.completeTask(t.id, [{ item: "shelter_liner_kits", qty: 1 }])).toThrow(/only 0/i);
+});
+test("medical sends a protocol to the astronaut as a task", () => {
+  M.assign("AST-04", "hydration"); expect(M.tasks("AST-04").some((x) => x.protocol === "hydration" && x.status === "open")).toBe(true);
+});
+
+test("signing in as a surgeon after visiting /scenario lands on the crew list, not a forbidden page", async () => {
+  sessionStorage.clear();
+  render(<MemoryRouter initialEntries={[{ pathname: "/login", state: { from: "/scenario" } }]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await userEvent.type(screen.getByLabelText(/username/i), "surgeon1"); await userEvent.type(screen.getByLabelText(/password/i), "bioastra");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(await screen.findByText("Crew health")).toBeInTheDocument(); expect(screen.queryByText(/your role can't do this/i)).toBeNull();
+});
+test("signing in as an astronaut lands on My day", async () => {
+  sessionStorage.clear();
+  render(<MemoryRouter initialEntries={[{ pathname: "/login", state: { from: "/scenario" } }]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await userEvent.type(screen.getByLabelText(/username/i), "ast02"); await userEvent.type(screen.getByLabelText(/password/i), "bioastra");
+  await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(await screen.findByText(/hello, dr\. karim/i)).toBeInTheDocument();
+});
+test("each role only gets pages it can open", () => {
+  expect(canOpen("medical", "/scenario")).toBe(false); expect(canOpen("admin", "/scenario")).toBe(true);
+  expect(canOpen("astronaut", "/")).toBe(false); expect(canOpen("astronaut", "/supplies/log")).toBe(true);
+  expect(homeFor("astronaut")).toBe("/me"); expect(homeFor("medical")).toBe("/");
+});
+test("a sent protocol carries the surgeon's note to the astronaut", () => {
+  M.assign("AST-04", "hydration", "Flight Surgeon 1", "Before your next sleep period.");
+  const t = M.tasks("AST-04").find((x) => x.protocol === "hydration");
+  expect(t.note).toBe("Before your next sleep period."); expect(t.assigned_by).toBe("Flight Surgeon 1");
+});
+
+test("surgeon sees that the other surgeon is already handling the astronaut", async () => {
+  show("/crew/AST-02", { username: "surgeon1", name: "Flight Surgeon 1", role: "medical" });
+  expect(await screen.findByText(/Flight Surgeon 2 is already handling this astronaut/i)).toBeInTheDocument();
+});
+test("roster shows who handles each astronaut", async () => {
+  show("/", { username: "surgeon1", name: "Flight Surgeon 1", role: "medical" });
+  expect(await screen.findByText(/Handled by Flight Surgeon 2, 3 open/i)).toBeInTheDocument();
+  expect(screen.getByText(/You are handling, 1 open/i)).toBeInTheDocument();
+});
+test("a written recommendation reaches the astronaut and checks stock", async () => {
+  show("/crew/AST-04", { username: "surgeon1", name: "Flight Surgeon 1", role: "medical" });
+  await userEvent.click(await screen.findByRole("button", { name: /write a recommendation/i }));
+  await userEvent.type(screen.getByLabelText(/^title/i), "Rest and fluids");
+  await userEvent.type(screen.getByLabelText(/what should the astronaut do/i), "Drink water and rest for two hours.");
+  await userEvent.click(screen.getAllByRole("button", { name: /more electrolyte packs/i })[0]);
+  await userEvent.click(screen.getByRole("button", { name: /send recommendation/i }));
+  expect(await screen.findByText(/It now shows on the astronaut's My day page/i)).toBeInTheDocument();
+  const t = M.tasks("AST-04").find((x) => x.protocol === "custom");
+  expect(t).toMatchObject({ label: "Rest and fluids", how: "Drink water and rest for two hours.", assigned_by: "Flight Surgeon 1", supplies: [{ item: "electrolyte_packs", needed: 1 }] });
+  expect(() => M.recommend("AST-04", { title: "x", text: "y", supplies: [{ item: "electrolyte_packs", needed: 99 }] })).toThrow(/Only 6/);
+});

@@ -1,9 +1,9 @@
 .venv/
 __pycache__/
 *.pyc
-
+node_modules/
 .ipynb_checkpoints/
-
+frontend/dist/
 .pytest_cache/
 .ipynb_checkpoints/
 .env
