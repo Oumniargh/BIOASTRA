@@ -261,13 +261,16 @@ class Task:
     how: str = ""
     why: str = ""
     note: str = ""
+    not_done_at: datetime | None = None
+    is_recommendation: bool = False
 
     def as_api(self) -> dict:
         """The shape the frontend reads (README: GET /crew/{id}/tasks)."""
         return {"id": self.id, "astronaut_id": self.crew_id, "protocol": self.protocol, "label": self.label,
                 "how": self.how, "why": self.why, "supplies": [{"item": i, "needed": q} for i, q in self.supplies],
                 "status": self.status, "assigned_by": self.assigned_by, "note": self.note,
-                "created_at": iso(self.sent_at), "done_at": iso(self.done_at)}
+                "is_recommendation": self.is_recommendation, "created_at": iso(self.sent_at),
+                "done_at": iso(self.done_at), "not_done_at": iso(self.not_done_at)}
 
 
 class TaskLedger:
@@ -285,7 +288,7 @@ class TaskLedger:
         return f"T-{self._counter}"
 
     def send(self, crew_id: str, protocol: str, moment: datetime, assigned_by: str = "System",
-             note: str = "", why: str = "") -> Task:
+             note: str = "", why: str = "", is_recommendation: bool = False) -> Task:
         """Send a protocol to an astronaut: reserves its supplies (stock only drops on Done)."""
         with self.lock:
             if protocol not in self.catalog:
@@ -297,7 +300,7 @@ class TaskLedger:
             self.inventory.reserve_many(supplies)            # raises InsufficientSupply, reserving nothing
             task = Task(self._next_task_id(), crew_id, protocol, "open", supplies, moment, assigned_by=assigned_by,
                         label=measure.name, how=measure.how, why=why or measure.indication.replace("_", " "),
-                        note=note.strip())
+                        note=note.strip(), is_recommendation=is_recommendation)
             self.tasks[task.id] = task
             return task
 
@@ -337,6 +340,15 @@ class TaskLedger:
             task.status, task.done_at = "done", moment
             return task, [{"item": i, "qty": q} for i, q in used.items()]
 
+    def mark_not_done(self, task_id: str, moment: datetime) -> Task:
+        """Close a task without recording use; release any supplies reserved for it."""
+        with self.lock:
+            task = self._open(task_id)
+            for item, quantity in task.supplies:
+                self.inventory.release(item, quantity)
+            task.status, task.not_done_at = "not_done", moment
+            return task
+
     def log_use(self, crew_id: str, used, moment: datetime) -> list[dict]:
         """Supplies used with no task behind them (POST /supplies/use)."""
         with self.lock:
@@ -367,7 +379,8 @@ class TaskLedger:
 
     def attending(self, crew_id: str) -> dict | None:
         """The surgeon who last sent an open action (tasks sent by "System" are ignored)."""
-        open_ = [t for t in self.tasks.values() if t.crew_id == crew_id and t.status == "open" and t.assigned_by != "System"]
+        open_ = [t for t in self.tasks.values() if t.crew_id == crew_id and t.status == "open"
+                 and t.assigned_by != "System" and not t.is_recommendation]
         if not open_:
             return None
         last = max(open_, key=lambda t: t.sent_at)
@@ -376,12 +389,13 @@ class TaskLedger:
 
     def cooling_down(self, crew_id: str, protocol: str, moment: datetime) -> bool:
         """True while the protocol was done too recently to recommend again (or never repeats)."""
-        done = [t.done_at for t in self.tasks.values()
-                if t.crew_id == crew_id and t.protocol == protocol and t.status == "done"]
-        if not done:
+        resolved = [t.done_at if t.status == "done" else t.not_done_at for t in self.tasks.values()
+                    if t.crew_id == crew_id and t.protocol == protocol and t.status in {"done", "not_done"}]
+        resolved = [when for when in resolved if when is not None]
+        if not resolved:
             return False
         wait_hours = PROTOCOL_REPEAT_AFTER_HOURS.get(protocol)
-        return wait_hours is None or moment < max(done) + timedelta(hours=wait_hours)
+        return wait_hours is None or moment < max(resolved) + timedelta(hours=wait_hours)
 
     def _open(self, task_id: str) -> Task:
         task = self.tasks.get(task_id)
@@ -402,7 +416,9 @@ class TaskLedger:
                     "tasks": [{"id": t.id, "crew_id": t.crew_id, "protocol": t.protocol, "status": t.status,
                                "supplies": [list(s) for s in t.supplies], "sent_at": iso(t.sent_at),
                                "done_at": iso(t.done_at), "assigned_by": t.assigned_by, "label": t.label,
-                               "how": t.how, "why": t.why, "note": t.note} for t in self.tasks.values()]}
+                               "how": t.how, "why": t.why, "note": t.note,
+                               "not_done_at": iso(t.not_done_at), "is_recommendation": t.is_recommendation}
+                              for t in self.tasks.values()]}
 
     def load(self, data: dict) -> None:
         with self.lock:
@@ -413,7 +429,8 @@ class TaskLedger:
                 self.tasks[t["id"]] = Task(t["id"], t["crew_id"], t["protocol"], t["status"],
                                            [(i, q) for i, q in t["supplies"]], parse_iso(t["sent_at"]),
                                            parse_iso(t.get("done_at")), t.get("assigned_by", "System"), t.get("label", ""),
-                                           t.get("how", ""), t.get("why", ""), t.get("note", ""))
+                                           t.get("how", ""), t.get("why", ""), t.get("note", ""),
+                                           parse_iso(t.get("not_done_at")), t.get("is_recommendation", False))
 
 
 # ====================================================================== the plan

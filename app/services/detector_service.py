@@ -38,8 +38,14 @@ _service: DetectorService | None = None
 
 
 def get_detector_service() -> DetectorService:
-    """One shared service for the whole app (created the first time it is needed)."""
+    """One shared detector seeded with the same replay history shown on crew profiles."""
     global _service
     if _service is None:
         _service = DetectorService()
+        try:
+            from app.services.crew_data import get_replayed_status_history
+            _service.history.update(get_replayed_status_history())
+        except (FileNotFoundError, ValueError):
+            # Keep live-reading endpoints available when cleaned telemetry is not installed.
+            pass
     return _service

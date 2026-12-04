@@ -1,11 +1,14 @@
 """Countermeasure planner: rules, scarcity, send -> Done -> stock, saved state, and the frontend routes."""
 from datetime import datetime, timezone
+import sqlite3
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from app import auth, db
 from app.routes import planner as planner_routes
+from app.routes import supplies as supplies_routes
 from app.schemas import HourlyHealthStatus
 from app.services.countermeasures import DEFAULT_CATALOG, DEFAULT_STOCK, InsufficientSupply, Inventory, TaskLedger
 from app.services.planner_service import PlannerService, get_planner_service
@@ -161,12 +164,20 @@ def test_reset_restores_everything(tmp_path):
 
 # ---------------------------------------------------------------- the HTTP routes the frontend calls
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_FILE", tmp_path / "planner-api.db")
+    db.init_db()
     service = make([status("B", "Advisory", 2, FLUID_Z), status("A", "Critical", 4, CRITICAL_Z)], tmp_path)
-    app = FastAPI()
-    app.include_router(planner_routes.router, prefix="/api")
-    app.dependency_overrides[get_planner_service] = lambda: service
-    return TestClient(app)
+    test_app = FastAPI()
+    test_app.include_router(planner_routes.frontend_router)
+    test_app.include_router(supplies_routes.router)
+    test_app.dependency_overrides[auth.current_user] = lambda: {
+        "username": "surgeon1", "name": "Dr. S", "role": "medical", "astronaut_id": None,
+    }
+    test_app.dependency_overrides[get_planner_service] = lambda: service
+    with TestClient(test_app) as test_client:
+        yield test_client
+    test_app.dependency_overrides.clear()
 
 
 def test_frontend_flow_over_http(client):
@@ -189,7 +200,7 @@ def test_frontend_flow_over_http(client):
     assert too_many.status_code == 409 and "left" in too_many.json()["detail"]
     done = client.post(f"/api/tasks/{tasks[0]['id']}/complete", json={"used": [{"item": "electrolyte_packs", "qty": 2}]})
     assert done.status_code == 200 and done.json()["removed"] == [{"item": "electrolyte_packs", "qty": 2}]
-    assert client.post(f"/api/tasks/{tasks[0]['id']}/complete", json={}).status_code == 404       # already done
+    assert client.post(f"/api/tasks/{tasks[0]['id']}/complete", json={}).status_code == 409       # already done
     usage = client.get("/api/supplies/usage").json()
     assert usage[0]["item"] == "electrolyte_packs" and usage[0]["task_id"] == tasks[0]["id"]
     inv = {i["item"]: i for i in client.get("/api/inventory").json()}
@@ -201,6 +212,58 @@ def test_frontend_flow_over_http(client):
     custom = client.post("/api/crew/B/recommendations", json={"title": "Rest", "text": "Sleep.", "supplies": [{"item": "electrolyte_packs", "needed": 1}]})
     assert custom.status_code == 200 and custom.json()["protocol"] == "custom"
     assert client.post("/api/crew/B/recommendations", json={"title": "", "text": "x"}).status_code == 422
+
+
+def test_automatic_task_sync_accepts_sqlite_row_auth(client):
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    user = connection.execute(
+        "SELECT 'astro-b' AS username, 'Crew B' AS name, 'astronaut' AS role, 'B' AS astronaut_id"
+    ).fetchone()
+    client.app.dependency_overrides[auth.current_user] = lambda: user
+
+    response = client.get("/api/crew/B/tasks")
+
+    assert response.status_code == 200
+    assert any(task["is_recommendation"] for task in response.json())
+    connection.close()
+
+
+def test_astronaut_auto_task_can_be_marked_not_done_without_using_stock(client):
+    client.app.dependency_overrides[auth.current_user] = lambda: {
+        "username": "astro-b", "name": "Crew B", "role": "astronaut", "astronaut_id": "B",
+    }
+    tasks = client.get("/api/crew/B/tasks").json()
+    recommendation = next(task for task in tasks if task["is_recommendation"])
+    before = {item["item"]: item for item in client.get("/api/inventory").json()}["electrolyte_packs"]
+
+    assert recommendation["status"] == "open"
+    assert client.get("/api/crew/B/tasks").json()[0]["id"] == recommendation["id"]
+    response = client.post(f"/api/tasks/{recommendation['id']}/not-done", json={})
+
+    assert response.status_code == 200 and response.json()["status"] == "not_done"
+    after = {item["item"]: item for item in client.get("/api/inventory").json()}["electrolyte_packs"]
+    assert after["stock"] == before["stock"] and after["reserved"] == 0
+    assert client.get("/api/supplies/usage").json() == []
+    assert len(client.get("/api/crew/B/tasks").json()) == 1
+
+
+def test_auto_task_completion_logs_actual_supply_use(client):
+    client.app.dependency_overrides[auth.current_user] = lambda: {
+        "username": "astro-b", "name": "Crew B", "role": "astronaut", "astronaut_id": "B",
+    }
+    task = next(task for task in client.get("/api/crew/B/tasks").json() if task["is_recommendation"])
+    response = client.post(
+        f"/api/tasks/{task['id']}/complete",
+        json={"used": [{"item": "electrolyte_packs", "qty": 1}]},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["removed"] == [{"item": "electrolyte_packs", "qty": 1}]
+    inventory = {item["item"]: item for item in client.get("/api/inventory").json()}
+    assert inventory["electrolyte_packs"]["stock"] == 13
+    usage = client.get("/api/supplies/usage").json()
+    assert usage[0]["qty"] == 1 and usage[0]["task_id"] == task["id"]
 
 
 def test_surgeon_may_resend_during_the_repeat_wait_but_not_twice_at_once():

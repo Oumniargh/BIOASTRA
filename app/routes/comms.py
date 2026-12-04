@@ -2,14 +2,17 @@
 import sqlite3
 from fastapi import APIRouter, Depends
 from app import auth, db
+from app.services import scenario_state
+from app.services.planner_service import PlannerService, get_planner_service
 
 router = APIRouter(prefix="/api/comms", tags=["communications"], dependencies=[Depends(auth.current_user)])
 
 
 @router.get("/link")
-def get_link():
-    # The frontend enriches this baseline with live DSN/NOAA information.
-    # Until a mission-link simulator is connected, report a delayed Mars link.
+def get_link(service: PlannerService = Depends(get_planner_service)):
+    outage = scenario_state.blackout_state(service.clock)
+    if outage:
+        return {**outage, "one_way_min": 22}
     return {
         "state": "delayed",
         "one_way_min": 22,
@@ -28,7 +31,7 @@ def get_queue(conn: sqlite3.Connection = Depends(db.get_db)):
     delivered = []
     for row in rows:
         packet = dict(row)
-        if packet["status"] == "delivered":
+        if packet["status"] in {"delivered", "acked"}:
             delivered.append(packet)
         else:
             queued.append(packet)

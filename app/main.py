@@ -1,4 +1,3 @@
-from app.routes import planner, status
 # app/main.py
 from contextlib import asynccontextmanager
 
@@ -7,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.db import init_db
-from app.routes import admin, auth, comms, crew, status, supplies
+from app.routes import admin, alerts, auth, comms, crew, datasets, planner, scenario, status, supplies
 
 
 @asynccontextmanager
@@ -20,13 +19,15 @@ app = FastAPI(title="BioAstra - anomaly detection API", lifespan=lifespan)
 app.include_router(status.router)
 
 app.include_router(crew.router)
+app.include_router(datasets.router)
 
 app.include_router(planner.router)
-app.include_router(planner.router, prefix="/api")     # the frontend calls /api/... (Vite proxies to :8000)
-
+app.include_router(planner.frontend_router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(alerts.router)
 app.include_router(comms.router)
+app.include_router(scenario.router)
 app.include_router(supplies.router)
 
 

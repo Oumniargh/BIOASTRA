@@ -1,5 +1,4 @@
-"""Ship inventory, usage log and astronaut task endpoints."""
-import json
+"""Authenticated inventory, usage-log and astronaut-task endpoints."""
 import sqlite3
 from typing import List
 
@@ -7,8 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app import auth, db
+from app.services.countermeasures import InsufficientSupply, UnknownSupply
+from app.services.planner_service import PlannerService, get_planner_service
 
-router = APIRouter(tags=["supplies"])
+router = APIRouter(prefix="/api", tags=["supplies"], dependencies=[Depends(auth.current_user)])
 
 
 class UsedSupply(BaseModel):
@@ -18,86 +19,92 @@ class UsedSupply(BaseModel):
 
 class UseSuppliesBody(BaseModel):
     astronaut_id: str
-    used: List[UsedSupply] = []
+    used: List[UsedSupply] = Field(default_factory=list)
 
 
 class CompleteTaskBody(BaseModel):
-    used: List[UsedSupply] = []
+    used: List[UsedSupply] = Field(default_factory=list)
 
 
-def _can_act_for(user, astronaut_id: str):
+def _guard(call):
+    try:
+        return call()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
+    except InsufficientSupply as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except (ValueError, UnknownSupply) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/inventory")
+def get_inventory(service: PlannerService = Depends(get_planner_service)):
+    return service.inventory.snapshot()
+
+
+@router.get("/supplies/usage")
+def get_usage(
+    user=Depends(auth.current_user),
+    service: PlannerService = Depends(get_planner_service),
+    conn: sqlite3.Connection = Depends(db.get_db),
+):
+    names = {row["id"]: row["name"] for row in conn.execute("SELECT id, name FROM astronauts")}
+    usage = service.ledger.usage
+    if user["role"] == "astronaut":
+        usage = [entry for entry in usage if entry["astronaut_id"] == user["astronaut_id"]]
+    return [{**entry, "name": names.get(entry["astronaut_id"], entry["astronaut_id"])} for entry in usage]
+
+
+@router.post("/supplies/use")
+def log_use(
+    body: UseSuppliesBody,
+    user=Depends(auth.current_user),
+    service: PlannerService = Depends(get_planner_service),
+):
+    auth.ensure_can_read_astronaut(user, body.astronaut_id)
+    used = [entry.model_dump() for entry in body.used]
+    return _guard(lambda: service.log_use(body.astronaut_id, used))
+
+
+@router.get("/crew/{astronaut_id}/tasks")
+def get_tasks(
+    astronaut_id: str,
+    user=Depends(auth.current_user),
+    service: PlannerService = Depends(get_planner_service),
+):
     auth.ensure_can_read_astronaut(user, astronaut_id)
+    if user["role"] == "astronaut":
+        service.sync_automatic_recommendations(astronaut_id)
+    return service.ledger.tasks_for(astronaut_id)
 
 
-def _record_usage(conn, astronaut_id, used, protocol=None, task_id=None):
-    # Validate the whole request before changing any stock.
-    checked = []
-    for entry in used:
-        item, qty = entry.item, entry.qty
-        row = conn.execute("SELECT remaining FROM inventory WHERE item = ?", (item,)).fetchone()
-        if row is None:
-            raise HTTPException(status_code=404, detail=f"Unknown supply: {item}.")
-        if qty > row["remaining"]:
-            raise HTTPException(status_code=400, detail=f"Only {row['remaining']} {item.replace('_', ' ')} left. You entered {qty}.")
-        checked.append((item, qty))
-
-    for item, qty in checked:
-        conn.execute("UPDATE inventory SET remaining = remaining - ? WHERE item = ?", (qty, item))
-        conn.execute(
-            "INSERT INTO usage_log (at, astronaut_id, item, qty, protocol, task_id) VALUES (?, ?, ?, ?, ?, ?)",
-            (db.now_iso(), astronaut_id, item, qty, protocol, task_id),
-        )
-    conn.commit()
-    return {"ok": True, "removed": [{"item": item, "qty": qty} for item, qty in checked]}
-
-
-@router.get("/api/inventory")
-def get_inventory(user=Depends(auth.current_user), conn: sqlite3.Connection = Depends(db.get_db)):
-    rows = conn.execute("SELECT item, remaining, total, linked FROM inventory ORDER BY item").fetchall()
-    return [{**dict(row), "linked": bool(row["linked"])} for row in rows]
-
-
-@router.get("/api/supplies/usage")
-def get_usage(user=Depends(auth.current_user), conn: sqlite3.Connection = Depends(db.get_db)):
-    rows = conn.execute(
-        "SELECT l.id, l.at, l.astronaut_id, a.name, l.item, l.qty, l.protocol, l.task_id "
-        "FROM usage_log l JOIN astronauts a ON a.id = l.astronaut_id ORDER BY l.id DESC LIMIT 200"
-    ).fetchall()
-    return [{"id": row["id"], "at": row["at"], "astronaut_id": row["astronaut_id"],
-             "name": row["name"], "item": row["item"], "qty": row["qty"],
-             "protocol": row["protocol"], "task_id": row["task_id"]} for row in rows]
-
-
-@router.post("/api/supplies/use")
-def log_use(body: UseSuppliesBody, user=Depends(auth.current_user), conn: sqlite3.Connection = Depends(db.get_db)):
-    _can_act_for(user, body.astronaut_id)
-    return _record_usage(conn, body.astronaut_id, body.used)
-
-
-@router.get("/api/crew/{astronaut_id}/tasks")
-def get_tasks(astronaut_id: str, user=Depends(auth.current_user), conn: sqlite3.Connection = Depends(db.get_db)):
-    _can_act_for(user, astronaut_id)
-    rows = conn.execute(
-        "SELECT id, astronaut_id, protocol, label, how, why, status, assigned_by, note, created_at, done_at "
-        "FROM tasks WHERE astronaut_id = ? ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, created_at DESC",
-        (astronaut_id,),
-    ).fetchall()
-    result = []
-    for row in rows:
-        supplies = conn.execute("SELECT item, needed FROM task_supplies WHERE task_id = ? ORDER BY item", (row["id"],)).fetchall()
-        result.append({**dict(row), "supplies": [dict(s) for s in supplies]})
-    return result
-
-
-@router.post("/api/tasks/{task_id}/complete")
-def complete_task(task_id: int, body: CompleteTaskBody, user=Depends(auth.current_user), conn: sqlite3.Connection = Depends(db.get_db)):
-    task = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+@router.post("/tasks/{task_id}/complete")
+def complete_task(
+    task_id: str,
+    body: CompleteTaskBody,
+    user=Depends(auth.current_user),
+    service: PlannerService = Depends(get_planner_service),
+):
+    task = service.ledger.tasks.get(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found.")
-    _can_act_for(user, task["astronaut_id"])
-    if task["status"] == "done":
+    auth.ensure_can_read_astronaut(user, task.crew_id)
+    if task.status != "open":
         raise HTTPException(status_code=409, detail="This task is already done.")
-    result = _record_usage(conn, task["astronaut_id"], body.used, task["protocol"], task_id)
-    conn.execute("UPDATE tasks SET status = 'done', done_at = ? WHERE id = ?", (db.now_iso(), task_id))
-    conn.commit()
-    return {**result, "task_id": task_id, "status": "done"}
+    used = [entry.model_dump() for entry in body.used]
+    return _guard(lambda: service.complete(task_id, used))
+
+
+@router.post("/tasks/{task_id}/not-done")
+def mark_task_not_done(
+    task_id: str,
+    user=Depends(auth.current_user),
+    service: PlannerService = Depends(get_planner_service),
+):
+    task = service.ledger.tasks.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found.")
+    auth.ensure_can_read_astronaut(user, task.crew_id)
+    if task.status != "open":
+        raise HTTPException(status_code=409, detail="This task is already closed.")
+    return _guard(lambda: service.mark_not_done(task_id))

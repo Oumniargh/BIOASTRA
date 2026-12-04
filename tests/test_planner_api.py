@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app import auth
 from app.main import app
 from app.services.detector_service import DetectorService, get_detector_service
 from app.services.planner_service import PlannerService, get_planner_service
@@ -15,7 +16,10 @@ def client():
     # a 15:00-style gap row after it: status held, no z-scores
     gap = status().model_copy(update={"metric_z_scores": {}, "metric_values": {}, "timestamp": "2026-11-27T11:00:00Z"})
     detector.history["AST-02"].append(gap)
-    service = PlannerService(detector, SimClock("2026-11-27T10:00:00Z"))
+    service = PlannerService(detector, SimClock("2026-11-27T10:00:00Z"), state_file=None)
+    app.dependency_overrides[auth.current_user] = lambda: {
+        "username": "admin", "name": "Test Admin", "role": "admin", "astronaut_id": None,
+    }
     app.dependency_overrides[get_planner_service] = lambda: service
     app.dependency_overrides[get_detector_service] = lambda: detector
     yield TestClient(app)
