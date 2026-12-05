@@ -244,3 +244,25 @@ def test_restart_restores_packet_retry_and_simulation_clock(tmp_path):
         event["event"] == "DUPLICATE_SUPPRESSED"
         for event in resumed.simulation_events
     )
+
+
+def test_storage_reserves_room_for_later_critical_packet(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("routine-first", "ROUTINE", t_s=0),
+        packet("critical-later", "CRITICAL", t_s=1),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(storage_capacity_bytes=100),
+        contact_windows=[(0, float("inf"))],
+    )
+
+    result = simulator.run()
+    attempts = [
+        event["packet_id"] for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+
+    assert result["acknowledged"] == 2
+    assert attempts == ["critical-later", "routine-first"]
