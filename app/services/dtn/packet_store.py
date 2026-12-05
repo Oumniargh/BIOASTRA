@@ -37,6 +37,12 @@ class PacketStore:
                     delivered_at REAL NOT NULL
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS scheduler_state (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                )
+            """)
 
     @contextmanager
     def _db(self):
@@ -106,6 +112,27 @@ class PacketStore:
                 "INSERT INTO metadata(key, value) VALUES(?, ?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 ("simulation_time", float(current_time)),
+            )
+
+    def get_scheduler_state(self):
+        """Restore in-flight transmission and pending ACK/timeout events."""
+        with self._db() as db:
+            row = db.execute(
+                "SELECT value FROM scheduler_state WHERE key = ?",
+                ("state",),
+            ).fetchone()
+        return json.loads(row[0]) if row else {
+            "link_busy_until": 0.0,
+            "pending_events": [],
+        }
+
+    def save_scheduler_state(self, state):
+        payload = json.dumps(state)
+        with self._db() as db:
+            db.execute(
+                "INSERT INTO scheduler_state(key, value) VALUES(?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                ("state", payload),
             )
 
     def close(self):
