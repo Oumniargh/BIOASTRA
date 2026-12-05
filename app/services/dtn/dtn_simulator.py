@@ -5,6 +5,7 @@ from app.services.dtn.priority_queue import PriorityQueue
 from app.services.dtn.contact_manager import ContactManager
 from app.services.dtn.transmission_manager import TransmissionManager
 from app.services.dtn.blackout_manager import BlackoutManager
+from app.services.dtn.noaa_swpc_provider import NoaaSwpcProvider
 
 
 class DTNSimulator:
@@ -26,9 +27,14 @@ class DTNSimulator:
         self.contact_manager = ContactManager(contact_windows)
         self.transmission_manager = TransmissionManager(config, self.contact_manager)
         self.ack_policy = ack_policy or (lambda packet, attempt_number: True)
+        if blackout_provider is None and config.enable_noaa_blackouts:
+            blackout_provider = NoaaSwpcProvider(
+                cache_seconds=config.noaa_cache_seconds
+            )
         self.blackout_manager = blackout_manager or BlackoutManager(
             scheduled_intervals=blackout_intervals,
             external_provider=blackout_provider,
+            minimum_external_severity=config.noaa_minimum_severity,
         )
         self.link_context = link_context
 
