@@ -15,7 +15,7 @@ class NetworkConfig:
     latency_seconds: float = 2.0
 
     
-    # Common TTL for all packets (seconds)
+    # Retention lifetime for non-critical packets (seconds)
     packet_ttl_seconds: float = 86_400
 
 
