@@ -490,6 +490,7 @@ def test_noncritical_bundle_ttl_runs_while_waiting_for_storage(tmp_path):
     write_packets(csv_path, [
         packet("occupies-storage", "CRITICAL", t_s=0),
         packet("expires-before-storage", "ROUTINE", t_s=0),
+        packet("later-critical", "CRITICAL", t_s=50),
     ])
     simulator = DTNSimulator(
         csv_path,
@@ -502,7 +503,11 @@ def test_noncritical_bundle_ttl_runs_while_waiting_for_storage(tmp_path):
                    if p.packet_id == "expires-before-storage")
     assert routine.retention_expired is True
     assert result["expired"] == 1
-    assert result["still_queued"] == 1
+    assert result["still_queued"] == 2
+    expired_events = [e for e in simulator.simulation_events
+                      if e["event"] == "RETENTION_EXPIRED"]
+    assert len(expired_events) == 1
+    assert expired_events[0]["time"] == 2
 
 
 def test_bundle_ttl_starts_at_creation_before_later_arrival(tmp_path):
