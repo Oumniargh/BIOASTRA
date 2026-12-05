@@ -133,6 +133,7 @@ class DTNSimulator:
                 })
             self.packet_store.save_packet(packet)
         self.current_time = new_time
+        self.packet_store.save_simulation_time(self.current_time)
 
     def _next_queued_packet(self):
         deferred = []
@@ -259,7 +260,9 @@ class DTNSimulator:
         if not self.selected_packets:
             return self.get_results()
 
-        self.current_time = min(packet.t_s for packet in self.selected_packets)
+        first_arrival = min(packet.t_s for packet in self.selected_packets)
+        saved_time = self.packet_store.get_simulation_time()
+        self.current_time = max(first_arrival, saved_time or first_arrival)
         last_arrival = max(packet.t_s for packet in self.selected_packets)
         finite_contact_ends = [
             end for _, end in self.contact_manager.contact_windows
@@ -271,6 +274,7 @@ class DTNSimulator:
         ]
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
+            self.current_time + self.config.packet_ttl_seconds,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
