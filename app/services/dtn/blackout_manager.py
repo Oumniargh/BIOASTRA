@@ -1,0 +1,71 @@
+"""Combines configured link outages with optional external blackout events.
+
+Simulation-time scheduled intervals use seconds on the simulator's timeline.
+External providers (for example NOAA SWPC) describe current real-world events;
+only apply them when the caller supplies matching link context.
+"""
+
+class BlackoutManager:
+    def __init__(self, scheduled_intervals=None, external_provider=None,
+                 minimum_external_severity=1):
+        self.scheduled_intervals = sorted(
+            (float(start), float(end))
+            for start, end in (scheduled_intervals or [])
+        )
+        previous_end = None
+        for start, end in self.scheduled_intervals:
+            if start < 0 or end <= start:
+                raise ValueError("Blackout intervals must have 0 <= start < end")
+            if previous_end is not None and start < previous_end:
+                raise ValueError("Scheduled blackout intervals must not overlap")
+            previous_end = end
+        if minimum_external_severity < 1 or minimum_external_severity > 5:
+            raise ValueError("Minimum external severity must be between 1 and 5")
+        self.external_provider = external_provider
+        self.minimum_external_severity = minimum_external_severity
+        self.last_provider_error = None
+
+    def is_scheduled_blackout(self, current_time):
+        return any(start <= current_time < end
+                   for start, end in self.scheduled_intervals)
+
+    def _external_blackout_applies(self, link_context):
+        # NOAA R-scale radio-blackout alerts concern HF radio on the sunlit
+        # side; do not block optical, UHF, or unspecified links by assumption.
+        if not link_context:
+            return False
+        return (
+            str(link_context.get("radio_band", "")).upper() == "HF"
+            and link_context.get("sunlit_side") is True
+        )
+
+    def is_blackout(self, current_time, link_context=None):
+        if self.is_scheduled_blackout(current_time):
+            return True
+        if self.external_provider is None or not self._external_blackout_applies(link_context):
+            return False
+        try:
+            events = self.external_provider.get_active_blackouts()
+            self.last_provider_error = None
+        except Exception as exc:
+            # Fail open: a provider outage must not fabricate a network outage.
+            self.last_provider_error = str(exc)
+            return False
+        for event in events:
+            severity = event.get("severity")
+            try:
+                level = int(str(severity).upper().removeprefix("R"))
+            except (TypeError, ValueError):
+                continue
+            if level >= self.minimum_external_severity:
+                return True
+        return False
+
+    def next_scheduled_change_after(self, current_time):
+        boundaries = [
+            point
+            for interval in self.scheduled_intervals
+            for point in interval
+            if point > current_time
+        ]
+        return min(boundaries) if boundaries else None
