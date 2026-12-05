@@ -19,6 +19,7 @@ class Packet:
     ttl_remaining: float | None = None
     status: str = ""
     retention_expired: bool = False
+    retry_not_before: float = 0.0
 
     def __post_init__(self):
         self.priority = self.priority.upper()
@@ -37,6 +38,8 @@ class Packet:
             raise ValueError("t_s cannot be negative")
         if self.ttl_remaining is not None and self.ttl_remaining < 0:
             raise ValueError("ttl_remaining cannot be negative")
+        if self.retry_not_before < 0:
+            raise ValueError("retry_not_before cannot be negative")
         self.status = (self.status or self.historical_status).upper()
         if self.status not in PACKET_STATUSES:
             raise ValueError(f"Invalid packet status: {self.status}")
@@ -47,6 +50,7 @@ class Packet:
             raise ValueError("TTL must be positive")
         self.ttl_remaining = None if self.priority == "CRITICAL" else float(ttl_seconds)
         self.retention_expired = False
+        self.retry_not_before = 0.0
 
     def decrease_ttl(self, elapsed_seconds):
         if elapsed_seconds < 0:
