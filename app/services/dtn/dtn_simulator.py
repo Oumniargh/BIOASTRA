@@ -165,6 +165,8 @@ class DTNSimulator:
             packet = self.priority_queue.get_next_packet()
             if packet.status != "QUEUED" or packet.retention_expired:
                 continue
+            if packet.packet_id in self.pending_ack_packet_ids:
+                continue
             if self.retry_not_before.get(packet.packet_id, 0.0) > self.current_time:
                 deferred.append(packet)
                 continue
