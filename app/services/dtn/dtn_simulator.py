@@ -4,6 +4,7 @@ from app.services.dtn.packet_loader import PacketLoader
 from app.services.dtn.priority_queue import PriorityQueue
 from app.services.dtn.contact_manager import ContactManager
 from app.services.dtn.transmission_manager import TransmissionManager
+from app.services.dtn.blackout_manager import BlackoutManager
 
 
 class DTNSimulator:
@@ -11,7 +12,8 @@ class DTNSimulator:
 
     def __init__(
         self, csv_path, config, contact_windows, time_step=1.0,
-        ack_policy=None, blackout_checker=None
+        ack_policy=None, blackout_manager=None, blackout_intervals=None,
+        blackout_provider=None, link_context=None
     ):
         self.csv_path = Path(csv_path)
         self.config = config
@@ -24,7 +26,11 @@ class DTNSimulator:
         self.contact_manager = ContactManager(contact_windows)
         self.transmission_manager = TransmissionManager(config, self.contact_manager)
         self.ack_policy = ack_policy or (lambda packet, attempt_number: True)
-        self.blackout_checker = blackout_checker or (lambda current_time: False)
+        self.blackout_manager = blackout_manager or BlackoutManager(
+            scheduled_intervals=blackout_intervals,
+            external_provider=blackout_provider,
+        )
+        self.link_context = link_context
 
         self.current_time = 0.0
         self.all_packets = []
@@ -99,6 +105,9 @@ class DTNSimulator:
             packet.t_s for packet in self.selected_packets
             if packet.packet_id not in self.active_packets and packet.t_s > self.current_time
         ]
+        blackout_change = self.blackout_manager.next_scheduled_change_after(self.current_time)
+        if blackout_change is not None:
+            candidates.append(blackout_change)
         for start, end in self.contact_manager.contact_windows:
             if start > self.current_time:
                 candidates.append(start)
@@ -154,7 +163,9 @@ class DTNSimulator:
             "retransmit_count": packet.retransmit_count,
         })
         if packet.retransmit_count >= max(1, self.config.max_retransmissions):
-            blackout = bool(self.blackout_checker(self.current_time))
+            blackout = self.blackout_manager.is_blackout(
+                self.current_time, self.link_context
+            )
             packet.retransmit_count = 0
             self.simulation_events.append({
                 "time": self.current_time,
@@ -188,7 +199,10 @@ class DTNSimulator:
         while self.current_time <= simulation_end:
             self.admit_arriving_packets()
             packet = None
-            if self.contact_manager.is_contact_available(self.current_time):
+            if (self.contact_manager.is_contact_available(self.current_time)
+                    and not self.blackout_manager.is_blackout(
+                        self.current_time, self.link_context
+                    )):
                 packet = self._next_queued_packet()
             if packet is not None:
                 if self._attempt_transmission(packet):
