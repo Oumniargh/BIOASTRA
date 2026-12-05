@@ -51,7 +51,7 @@ def test_noncritical_packet_expires_while_waiting_for_contact(tmp_path):
     routine = simulator.selected_packets[0]
 
     assert result["expired"] == 1
-    assert result["still_queued"] == 1
+    assert result["still_queued"] == 0
     assert routine.status == "QUEUED"
     assert routine.retention_expired is True
 
@@ -155,11 +155,10 @@ def test_packet_waits_queued_until_scheduled_blackout_ends(tmp_path):
     ]
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
-    # Initial transmissions are not gated by blackout checks.
-    assert attempts[0]["time"] == 0
+    assert attempts[0]["time"] == 20
 
 
-def test_initial_transmission_is_not_blocked_by_scheduled_blackout(tmp_path):
+def test_initial_transmission_waits_if_blackout_starts_during_transmission(tmp_path):
     csv_path = tmp_path / "packets.csv"
     pd.DataFrame([packet("overlap-1", "CRITICAL")]).to_csv(csv_path, index=False)
     simulator = DTNSimulator(
@@ -176,8 +175,7 @@ def test_initial_transmission_is_not_blocked_by_scheduled_blackout(tmp_path):
     ]
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
-    # A blackout beginning during the first transmission does not gate it.
-    assert attempts[0]["time"] == 0
+    assert attempts[0]["time"] == 20
 
 
 def test_retry_waits_until_scheduled_blackout_ends(tmp_path):
@@ -485,3 +483,60 @@ def test_restart_restores_pending_ack_event_and_link_state(tmp_path):
         and event["packet_id"] == "pending-ack-restart"
         for event in resumed.simulation_events
     )
+
+
+def test_noncritical_bundle_ttl_runs_while_waiting_for_storage(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("occupies-storage", "CRITICAL", t_s=0),
+        packet("expires-before-storage", "ROUTINE", t_s=0),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(storage_capacity_bytes=100, packet_ttl_seconds=2),
+        contact_windows=[],
+    )
+    result = simulator.run()
+
+    routine = next(p for p in simulator.selected_packets
+                   if p.packet_id == "expires-before-storage")
+    assert routine.retention_expired is True
+    assert result["expired"] == 1
+    assert result["still_queued"] == 1
+
+
+def test_bundle_ttl_starts_at_creation_before_later_arrival(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("already-old", "ROUTINE", t_s=5)])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(packet_ttl_seconds=2),
+        contact_windows=[(0, float("inf"))],
+    )
+    result = simulator.run()
+
+    assert result["expired"] == 1
+    assert result["acknowledged"] == 0
+    assert result["still_queued"] == 0
+
+
+def test_destination_delivery_includes_one_way_propagation_delay(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("propagation-1", "CRITICAL")])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=800, latency_seconds=3),
+        contact_windows=[(0, float("inf"))],
+    )
+    simulator.run()
+
+    attempt = next(e for e in simulator.simulation_events
+                   if e["event"] == "TRANSMISSION_ATTEMPT")
+    delivered = next(e for e in simulator.simulation_events
+                     if e["event"] == "DESTINATION_DELIVERED")
+    acked = next(e for e in simulator.simulation_events
+                 if e["event"] == "FINAL_ACK_RECEIVED")
+    transmission_end = attempt["time"] + (100 * 8 / 800)
+
+    assert delivered["time"] == transmission_end + 3
+    assert acked["time"] == transmission_end + 6
