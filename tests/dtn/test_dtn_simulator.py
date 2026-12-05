@@ -100,3 +100,38 @@ def test_packet_is_retried_after_missing_ack_without_new_status(tmp_path):
     assert policy_calls == [1, 2]
     assert result["transmission_attempts"] == 2
     assert packet_obj.status == "ACKNOWLEDGED"
+
+import pandas as pd
+
+from app.services.dtn.dtn_simulator import DTNSimulator
+from app.services.dtn.network_config import NetworkConfig
+
+
+def test_packet_waits_queued_until_scheduled_blackout_ends(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    pd.DataFrame([{
+        "packet_id": "blackout-1",
+        "crew_id": "CREW-1",
+        "priority": "CRITICAL",
+        "payload_bytes": 100,
+        "status": "QUEUED",
+        "retransmit_count": 0,
+        "created_ts": "2026-12-05T00:00:00Z",
+        "t_s": 0,
+    }]).to_csv(csv_path, index=False)
+
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(),
+        contact_windows=[(0, 100)],
+        blackout_intervals=[(0, 20)],
+    )
+    result = simulator.run()
+
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    assert result["acknowledged"] == 1
+    assert len(attempts) == 1
+    assert attempts[0]["time"] >= 20
