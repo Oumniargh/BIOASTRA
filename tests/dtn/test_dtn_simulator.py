@@ -215,3 +215,32 @@ def test_new_critical_arrival_precedes_waiting_lower_priority_packets(tmp_path):
     ]
 
     assert attempts == ["advisory-1", "critical-late", "routine-1"]
+
+
+def test_restart_restores_packet_retry_and_simulation_clock(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("restart-1", "CRITICAL")])
+    config = NetworkConfig(packet_ttl_seconds=1, ack_timeout_seconds=2)
+
+    first_run = DTNSimulator(
+        csv_path,
+        config,
+        contact_windows=[(0, float("inf"))],
+        ack_policy=lambda packet_obj, attempt: False,
+    )
+    first_result = first_run.run()
+    assert first_result["still_queued"] == 1
+
+    resumed = DTNSimulator(
+        csv_path,
+        config,
+        contact_windows=[(0, float("inf"))],
+        ack_policy=lambda packet_obj, attempt: True,
+    )
+    resumed_result = resumed.run()
+
+    assert resumed_result["acknowledged"] == 1
+    assert any(
+        event["event"] == "DUPLICATE_SUPPRESSED"
+        for event in resumed.simulation_events
+    )
