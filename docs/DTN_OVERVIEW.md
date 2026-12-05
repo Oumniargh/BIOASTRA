@@ -115,7 +115,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 1. **No durable packet store yet.** The queue and active packet state are in memory and are not recovered after a restart.
 2. **Single-hop only.** There is no next-hop selection, routing, or forwarding across multiple DTN nodes.
 3. **Simplified ACK model.** ACK success is simulated through an injected policy; the default policy always succeeds. No real receiver or end-to-end network ACK is connected.
-4. **Storage capacity is configured but not enforced.** The simulator does not yet reject, defer, or evict packets when storage is full.
+4. **Storage policy uses backpressure.** Packets that do not fit are deferred rather than discarded. The simulator does not yet evict lower-priority packets or reserve a dedicated portion of storage for critical traffic.
 5. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
 6. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
 7. **Tests need execution.** Regression tests now cover durable state, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
