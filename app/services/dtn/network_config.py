@@ -25,9 +25,6 @@ class NetworkConfig:
     # Onboard packet storage capacity (bytes)
     storage_capacity_bytes: int = 10_000_000
 
-    # Maximum retransmission attempts
-    max_retransmissions: int = 3
-
     # Optional live NOAA observed R-scale input (disabled by default)
     enable_noaa_blackouts: bool = False
     noaa_cache_seconds: int = 300
@@ -49,8 +46,6 @@ class NetworkConfig:
         if self.storage_capacity_bytes <= 0:
             raise ValueError("Storage capacity must be positive")
 
-        if self.max_retransmissions < 0:
-            raise ValueError("Max retransmissions cannot be negative")
         if self.noaa_cache_seconds < 0:
             raise ValueError("NOAA cache duration cannot be negative")
         if not 1 <= self.noaa_minimum_severity <= 5:
