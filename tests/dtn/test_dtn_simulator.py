@@ -154,3 +154,64 @@ def test_transmission_does_not_overlap_a_scheduled_blackout(tmp_path):
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
     assert attempts[0]["time"] >= 20
+
+
+
+def test_lost_ack_retry_suppresses_duplicate_destination_delivery(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("dedupe-1", "CRITICAL")])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(ack_timeout_seconds=1),
+        contact_windows=[(0, float("inf"))],
+        ack_policy=lambda packet_obj, attempt: attempt >= 2,
+    )
+
+    result = simulator.run()
+    events = [event["event"] for event in simulator.simulation_events]
+
+    assert result["acknowledged"] == 1
+    assert events.count("DESTINATION_DELIVERED") == 1
+    assert events.count("DUPLICATE_SUPPRESSED") == 1
+
+
+def test_storage_capacity_defers_packet_without_dropping_it(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("capacity-1", "ROUTINE"),
+        packet("capacity-2", "CRITICAL"),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(storage_capacity_bytes=100),
+        contact_windows=[(0, float("inf"))],
+    )
+
+    result = simulator.run()
+    events = [event["event"] for event in simulator.simulation_events]
+
+    assert result["acknowledged"] == 2
+    assert "STORAGE_CAPACITY_BLOCKED" in events
+    assert result["storage_used_bytes"] == 0
+
+
+def test_new_critical_arrival_precedes_waiting_lower_priority_packets(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("advisory-1", "ADVISORY", t_s=0),
+        packet("routine-1", "ROUTINE", t_s=0),
+        packet("critical-late", "CRITICAL", t_s=1),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(),
+        contact_windows=[(0, float("inf"))],
+    )
+
+    simulator.run()
+    attempts = [
+        event["packet_id"] for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+
+    assert attempts == ["advisory-1", "critical-late", "routine-1"]
