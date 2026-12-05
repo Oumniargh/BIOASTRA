@@ -4,14 +4,19 @@ The CSV is read-only. Historical ACKNOWLEDGED records are reset in memory
 for this isolated replay so the demo can include existing CRITICAL packets.
 """
 from pathlib import Path
+import sys
+
+# Make the project root importable when this file is run as a script.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.services.dtn.packet_loader import PacketLoader
 from app.services.dtn.priority_queue import PriorityQueue
 
 
 def main():
-    project_root = Path(__file__).resolve().parents[1]
-    csv_path = project_root / "data" / "clean" / "packets_clean.csv"
+    csv_path = PROJECT_ROOT / "data" / "clean" / "packets_clean.csv"
 
     packets = PacketLoader(csv_path).load_packets()
 
@@ -26,7 +31,7 @@ def main():
 
     queue = PriorityQueue()
     print("BIOASTRA — packet priority demonstration")
-    print(f"Source: {csv_path.relative_to(project_root)}")
+    print(f"Source: {csv_path.relative_to(PROJECT_ROOT)}")
     print("\nEnqueue order (existing records from the CSV):")
     for packet in sample:
         original_status = packet.historical_status
