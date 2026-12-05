@@ -1,0 +1,3212 @@
+[
+    {
+        "crew_id": "AST-01",
+        "generated_at": "2026-12-04T01:39:25.746808+00:00",
+        "horizon_hours": 48,
+        "model_used": {
+            "drift_score": "persistence",
+            "metric_z_scores": {
+                "bp_systolic_mmhg": "persistence",
+                "core_temp_c": "persistence",
+                "heart_rate_bpm": "linear_trend",
+                "hrv_rmssd_ms": "persistence",
+                "sleep_hours_last_24h": "linear_trend",
+                "spo2_pct": "linear_trend"
+            }
+        },
+        "predictions": [
+            {
+                "hours_ahead": 1,
+                "timestamp": "2026-12-01T00:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0936,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.191,
+                    "spo2_pct": 0.386
+                }
+            },
+            {
+                "hours_ahead": 2,
+                "timestamp": "2026-12-01T01:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0925,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1914,
+                    "spo2_pct": 0.3956
+                }
+            },
+            {
+                "hours_ahead": 3,
+                "timestamp": "2026-12-01T02:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0916,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1917,
+                    "spo2_pct": 0.4043
+                }
+            },
+            {
+                "hours_ahead": 4,
+                "timestamp": "2026-12-01T03:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0908,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1921,
+                    "spo2_pct": 0.4121
+                }
+            },
+            {
+                "hours_ahead": 5,
+                "timestamp": "2026-12-01T04:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.09,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1924,
+                    "spo2_pct": 0.4191
+                }
+            },
+            {
+                "hours_ahead": 6,
+                "timestamp": "2026-12-01T05:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0894,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1926,
+                    "spo2_pct": 0.4255
+                }
+            },
+            {
+                "hours_ahead": 7,
+                "timestamp": "2026-12-01T06:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0888,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1929,
+                    "spo2_pct": 0.4311
+                }
+            },
+            {
+                "hours_ahead": 8,
+                "timestamp": "2026-12-01T07:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0882,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1931,
+                    "spo2_pct": 0.4363
+                }
+            },
+            {
+                "hours_ahead": 9,
+                "timestamp": "2026-12-01T08:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0877,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1933,
+                    "spo2_pct": 0.4409
+                }
+            },
+            {
+                "hours_ahead": 10,
+                "timestamp": "2026-12-01T09:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0873,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1935,
+                    "spo2_pct": 0.445
+                }
+            },
+            {
+                "hours_ahead": 11,
+                "timestamp": "2026-12-01T10:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0869,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1936,
+                    "spo2_pct": 0.4487
+                }
+            },
+            {
+                "hours_ahead": 12,
+                "timestamp": "2026-12-01T11:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0865,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1938,
+                    "spo2_pct": 0.4521
+                }
+            },
+            {
+                "hours_ahead": 13,
+                "timestamp": "2026-12-01T12:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0862,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1939,
+                    "spo2_pct": 0.4551
+                }
+            },
+            {
+                "hours_ahead": 14,
+                "timestamp": "2026-12-01T13:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0859,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.194,
+                    "spo2_pct": 0.4578
+                }
+            },
+            {
+                "hours_ahead": 15,
+                "timestamp": "2026-12-01T14:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0857,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1941,
+                    "spo2_pct": 0.4603
+                }
+            },
+            {
+                "hours_ahead": 16,
+                "timestamp": "2026-12-01T15:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0854,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1942,
+                    "spo2_pct": 0.4625
+                }
+            },
+            {
+                "hours_ahead": 17,
+                "timestamp": "2026-12-01T16:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0852,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1943,
+                    "spo2_pct": 0.4645
+                }
+            },
+            {
+                "hours_ahead": 18,
+                "timestamp": "2026-12-01T17:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.085,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1944,
+                    "spo2_pct": 0.4663
+                }
+            },
+            {
+                "hours_ahead": 19,
+                "timestamp": "2026-12-01T18:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0849,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1944,
+                    "spo2_pct": 0.4679
+                }
+            },
+            {
+                "hours_ahead": 20,
+                "timestamp": "2026-12-01T19:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0847,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1945,
+                    "spo2_pct": 0.4693
+                }
+            },
+            {
+                "hours_ahead": 21,
+                "timestamp": "2026-12-01T20:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0846,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1946,
+                    "spo2_pct": 0.4706
+                }
+            },
+            {
+                "hours_ahead": 22,
+                "timestamp": "2026-12-01T21:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0844,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1946,
+                    "spo2_pct": 0.4718
+                }
+            },
+            {
+                "hours_ahead": 23,
+                "timestamp": "2026-12-01T22:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0843,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1946,
+                    "spo2_pct": 0.4728
+                }
+            },
+            {
+                "hours_ahead": 24,
+                "timestamp": "2026-12-01T23:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0842,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1947,
+                    "spo2_pct": 0.4738
+                }
+            },
+            {
+                "hours_ahead": 25,
+                "timestamp": "2026-12-02T00:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0841,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1947,
+                    "spo2_pct": 0.4747
+                }
+            },
+            {
+                "hours_ahead": 26,
+                "timestamp": "2026-12-02T01:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0841,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1948,
+                    "spo2_pct": 0.4754
+                }
+            },
+            {
+                "hours_ahead": 27,
+                "timestamp": "2026-12-02T02:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.084,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1948,
+                    "spo2_pct": 0.4761
+                }
+            },
+            {
+                "hours_ahead": 28,
+                "timestamp": "2026-12-02T03:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0839,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1948,
+                    "spo2_pct": 0.4767
+                }
+            },
+            {
+                "hours_ahead": 29,
+                "timestamp": "2026-12-02T04:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0839,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1948,
+                    "spo2_pct": 0.4773
+                }
+            },
+            {
+                "hours_ahead": 30,
+                "timestamp": "2026-12-02T05:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0838,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4778
+                }
+            },
+            {
+                "hours_ahead": 31,
+                "timestamp": "2026-12-02T06:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0838,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4783
+                }
+            },
+            {
+                "hours_ahead": 32,
+                "timestamp": "2026-12-02T07:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0837,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4787
+                }
+            },
+            {
+                "hours_ahead": 33,
+                "timestamp": "2026-12-02T08:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0837,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.479
+                }
+            },
+            {
+                "hours_ahead": 34,
+                "timestamp": "2026-12-02T09:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0836,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4794
+                }
+            },
+            {
+                "hours_ahead": 35,
+                "timestamp": "2026-12-02T10:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0836,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4797
+                }
+            },
+            {
+                "hours_ahead": 36,
+                "timestamp": "2026-12-02T11:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0836,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.1949,
+                    "spo2_pct": 0.4799
+                }
+            },
+            {
+                "hours_ahead": 37,
+                "timestamp": "2026-12-02T12:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0836,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4802
+                }
+            },
+            {
+                "hours_ahead": 38,
+                "timestamp": "2026-12-02T13:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0835,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4804
+                }
+            },
+            {
+                "hours_ahead": 39,
+                "timestamp": "2026-12-02T14:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0835,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4806
+                }
+            },
+            {
+                "hours_ahead": 40,
+                "timestamp": "2026-12-02T15:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0835,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4808
+                }
+            },
+            {
+                "hours_ahead": 41,
+                "timestamp": "2026-12-02T16:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0835,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4809
+                }
+            },
+            {
+                "hours_ahead": 42,
+                "timestamp": "2026-12-02T17:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0835,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4811
+                }
+            },
+            {
+                "hours_ahead": 43,
+                "timestamp": "2026-12-02T18:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4812
+                }
+            },
+            {
+                "hours_ahead": 44,
+                "timestamp": "2026-12-02T19:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4813
+                }
+            },
+            {
+                "hours_ahead": 45,
+                "timestamp": "2026-12-02T20:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4814
+                }
+            },
+            {
+                "hours_ahead": 46,
+                "timestamp": "2026-12-02T21:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4815
+                }
+            },
+            {
+                "hours_ahead": 47,
+                "timestamp": "2026-12-02T22:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4816
+                }
+            },
+            {
+                "hours_ahead": 48,
+                "timestamp": "2026-12-02T23:00:00+00:00",
+                "predicted_drift_score": 0.0951,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.3063,
+                    "core_temp_c": 0.1005,
+                    "heart_rate_bpm": 0.0834,
+                    "hrv_rmssd_ms": -0.5112,
+                    "sleep_hours_last_24h": -0.195,
+                    "spo2_pct": 0.4817
+                }
+            }
+        ]
+    },
+    {
+        "crew_id": "AST-02",
+        "generated_at": "2026-12-04T01:39:25.770474+00:00",
+        "horizon_hours": 48,
+        "model_used": {
+            "drift_score": "linear_trend",
+            "metric_z_scores": {
+                "bp_systolic_mmhg": "linear_trend",
+                "core_temp_c": "persistence",
+                "heart_rate_bpm": "linear_trend",
+                "hrv_rmssd_ms": "linear_trend",
+                "sleep_hours_last_24h": "persistence",
+                "spo2_pct": "linear_trend"
+            }
+        },
+        "predictions": [
+            {
+                "hours_ahead": 1,
+                "timestamp": "2026-12-01T00:00:00+00:00",
+                "predicted_drift_score": 0.603,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1942,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8502,
+                    "hrv_rmssd_ms": 1.4675,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.8908
+                }
+            },
+            {
+                "hours_ahead": 2,
+                "timestamp": "2026-12-01T01:00:00+00:00",
+                "predicted_drift_score": 0.6079,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1944,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8491,
+                    "hrv_rmssd_ms": 1.4876,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9043
+                }
+            },
+            {
+                "hours_ahead": 3,
+                "timestamp": "2026-12-01T02:00:00+00:00",
+                "predicted_drift_score": 0.6122,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1945,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8481,
+                    "hrv_rmssd_ms": 1.5058,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9165
+                }
+            },
+            {
+                "hours_ahead": 4,
+                "timestamp": "2026-12-01T03:00:00+00:00",
+                "predicted_drift_score": 0.6162,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1946,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8472,
+                    "hrv_rmssd_ms": 1.5221,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9275
+                }
+            },
+            {
+                "hours_ahead": 5,
+                "timestamp": "2026-12-01T04:00:00+00:00",
+                "predicted_drift_score": 0.6197,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1947,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8465,
+                    "hrv_rmssd_ms": 1.5368,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9374
+                }
+            },
+            {
+                "hours_ahead": 6,
+                "timestamp": "2026-12-01T05:00:00+00:00",
+                "predicted_drift_score": 0.6229,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1947,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8457,
+                    "hrv_rmssd_ms": 1.55,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9463
+                }
+            },
+            {
+                "hours_ahead": 7,
+                "timestamp": "2026-12-01T06:00:00+00:00",
+                "predicted_drift_score": 0.6258,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1948,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8451,
+                    "hrv_rmssd_ms": 1.5619,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9543
+                }
+            },
+            {
+                "hours_ahead": 8,
+                "timestamp": "2026-12-01T07:00:00+00:00",
+                "predicted_drift_score": 0.6283,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1949,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8445,
+                    "hrv_rmssd_ms": 1.5726,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9615
+                }
+            },
+            {
+                "hours_ahead": 9,
+                "timestamp": "2026-12-01T08:00:00+00:00",
+                "predicted_drift_score": 0.6307,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1949,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.844,
+                    "hrv_rmssd_ms": 1.5822,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.968
+                }
+            },
+            {
+                "hours_ahead": 10,
+                "timestamp": "2026-12-01T09:00:00+00:00",
+                "predicted_drift_score": 0.6328,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.195,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8435,
+                    "hrv_rmssd_ms": 1.5909,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9738
+                }
+            },
+            {
+                "hours_ahead": 11,
+                "timestamp": "2026-12-01T10:00:00+00:00",
+                "predicted_drift_score": 0.6346,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1951,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8431,
+                    "hrv_rmssd_ms": 1.5987,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9791
+                }
+            },
+            {
+                "hours_ahead": 12,
+                "timestamp": "2026-12-01T11:00:00+00:00",
+                "predicted_drift_score": 0.6363,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1951,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8427,
+                    "hrv_rmssd_ms": 1.6057,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9838
+                }
+            },
+            {
+                "hours_ahead": 13,
+                "timestamp": "2026-12-01T12:00:00+00:00",
+                "predicted_drift_score": 0.6379,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1951,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8424,
+                    "hrv_rmssd_ms": 1.612,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9881
+                }
+            },
+            {
+                "hours_ahead": 14,
+                "timestamp": "2026-12-01T13:00:00+00:00",
+                "predicted_drift_score": 0.6392,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1952,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8421,
+                    "hrv_rmssd_ms": 1.6177,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9919
+                }
+            },
+            {
+                "hours_ahead": 15,
+                "timestamp": "2026-12-01T14:00:00+00:00",
+                "predicted_drift_score": 0.6405,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1952,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8418,
+                    "hrv_rmssd_ms": 1.6229,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9953
+                }
+            },
+            {
+                "hours_ahead": 16,
+                "timestamp": "2026-12-01T15:00:00+00:00",
+                "predicted_drift_score": 0.6416,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1952,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8416,
+                    "hrv_rmssd_ms": 1.6275,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 0.9985
+                }
+            },
+            {
+                "hours_ahead": 17,
+                "timestamp": "2026-12-01T16:00:00+00:00",
+                "predicted_drift_score": 0.6426,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8413,
+                    "hrv_rmssd_ms": 1.6316,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0012
+                }
+            },
+            {
+                "hours_ahead": 18,
+                "timestamp": "2026-12-01T17:00:00+00:00",
+                "predicted_drift_score": 0.6435,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8411,
+                    "hrv_rmssd_ms": 1.6353,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0038
+                }
+            },
+            {
+                "hours_ahead": 19,
+                "timestamp": "2026-12-01T18:00:00+00:00",
+                "predicted_drift_score": 0.6443,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.841,
+                    "hrv_rmssd_ms": 1.6387,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.006
+                }
+            },
+            {
+                "hours_ahead": 20,
+                "timestamp": "2026-12-01T19:00:00+00:00",
+                "predicted_drift_score": 0.645,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8408,
+                    "hrv_rmssd_ms": 1.6417,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0081
+                }
+            },
+            {
+                "hours_ahead": 21,
+                "timestamp": "2026-12-01T20:00:00+00:00",
+                "predicted_drift_score": 0.6457,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8406,
+                    "hrv_rmssd_ms": 1.6445,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0099
+                }
+            },
+            {
+                "hours_ahead": 22,
+                "timestamp": "2026-12-01T21:00:00+00:00",
+                "predicted_drift_score": 0.6463,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1953,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8405,
+                    "hrv_rmssd_ms": 1.6469,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0115
+                }
+            },
+            {
+                "hours_ahead": 23,
+                "timestamp": "2026-12-01T22:00:00+00:00",
+                "predicted_drift_score": 0.6468,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8404,
+                    "hrv_rmssd_ms": 1.6491,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.013
+                }
+            },
+            {
+                "hours_ahead": 24,
+                "timestamp": "2026-12-01T23:00:00+00:00",
+                "predicted_drift_score": 0.6473,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8403,
+                    "hrv_rmssd_ms": 1.6511,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0144
+                }
+            },
+            {
+                "hours_ahead": 25,
+                "timestamp": "2026-12-02T00:00:00+00:00",
+                "predicted_drift_score": 0.6477,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8402,
+                    "hrv_rmssd_ms": 1.6529,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0156
+                }
+            },
+            {
+                "hours_ahead": 26,
+                "timestamp": "2026-12-02T01:00:00+00:00",
+                "predicted_drift_score": 0.6481,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8401,
+                    "hrv_rmssd_ms": 1.6545,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0166
+                }
+            },
+            {
+                "hours_ahead": 27,
+                "timestamp": "2026-12-02T02:00:00+00:00",
+                "predicted_drift_score": 0.6484,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.84,
+                    "hrv_rmssd_ms": 1.6559,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0176
+                }
+            },
+            {
+                "hours_ahead": 28,
+                "timestamp": "2026-12-02T03:00:00+00:00",
+                "predicted_drift_score": 0.6488,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.84,
+                    "hrv_rmssd_ms": 1.6572,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0185
+                }
+            },
+            {
+                "hours_ahead": 29,
+                "timestamp": "2026-12-02T04:00:00+00:00",
+                "predicted_drift_score": 0.649,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8399,
+                    "hrv_rmssd_ms": 1.6584,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0193
+                }
+            },
+            {
+                "hours_ahead": 30,
+                "timestamp": "2026-12-02T05:00:00+00:00",
+                "predicted_drift_score": 0.6493,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8398,
+                    "hrv_rmssd_ms": 1.6595,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.02
+                }
+            },
+            {
+                "hours_ahead": 31,
+                "timestamp": "2026-12-02T06:00:00+00:00",
+                "predicted_drift_score": 0.6495,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8398,
+                    "hrv_rmssd_ms": 1.6604,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0206
+                }
+            },
+            {
+                "hours_ahead": 32,
+                "timestamp": "2026-12-02T07:00:00+00:00",
+                "predicted_drift_score": 0.6497,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8397,
+                    "hrv_rmssd_ms": 1.6613,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0212
+                }
+            },
+            {
+                "hours_ahead": 33,
+                "timestamp": "2026-12-02T08:00:00+00:00",
+                "predicted_drift_score": 0.6499,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8397,
+                    "hrv_rmssd_ms": 1.662,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0217
+                }
+            },
+            {
+                "hours_ahead": 34,
+                "timestamp": "2026-12-02T09:00:00+00:00",
+                "predicted_drift_score": 0.6501,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1954,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8397,
+                    "hrv_rmssd_ms": 1.6627,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0222
+                }
+            },
+            {
+                "hours_ahead": 35,
+                "timestamp": "2026-12-02T10:00:00+00:00",
+                "predicted_drift_score": 0.6502,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8396,
+                    "hrv_rmssd_ms": 1.6633,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0226
+                }
+            },
+            {
+                "hours_ahead": 36,
+                "timestamp": "2026-12-02T11:00:00+00:00",
+                "predicted_drift_score": 0.6504,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8396,
+                    "hrv_rmssd_ms": 1.6639,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.023
+                }
+            },
+            {
+                "hours_ahead": 37,
+                "timestamp": "2026-12-02T12:00:00+00:00",
+                "predicted_drift_score": 0.6505,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8396,
+                    "hrv_rmssd_ms": 1.6644,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0233
+                }
+            },
+            {
+                "hours_ahead": 38,
+                "timestamp": "2026-12-02T13:00:00+00:00",
+                "predicted_drift_score": 0.6506,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.6649,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0236
+                }
+            },
+            {
+                "hours_ahead": 39,
+                "timestamp": "2026-12-02T14:00:00+00:00",
+                "predicted_drift_score": 0.6507,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.6653,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0239
+                }
+            },
+            {
+                "hours_ahead": 40,
+                "timestamp": "2026-12-02T15:00:00+00:00",
+                "predicted_drift_score": 0.6508,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.6656,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0241
+                }
+            },
+            {
+                "hours_ahead": 41,
+                "timestamp": "2026-12-02T16:00:00+00:00",
+                "predicted_drift_score": 0.6509,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.666,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0244
+                }
+            },
+            {
+                "hours_ahead": 42,
+                "timestamp": "2026-12-02T17:00:00+00:00",
+                "predicted_drift_score": 0.6509,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.6663,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0246
+                }
+            },
+            {
+                "hours_ahead": 43,
+                "timestamp": "2026-12-02T18:00:00+00:00",
+                "predicted_drift_score": 0.651,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8395,
+                    "hrv_rmssd_ms": 1.6665,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0247
+                }
+            },
+            {
+                "hours_ahead": 44,
+                "timestamp": "2026-12-02T19:00:00+00:00",
+                "predicted_drift_score": 0.6511,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8394,
+                    "hrv_rmssd_ms": 1.6668,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0249
+                }
+            },
+            {
+                "hours_ahead": 45,
+                "timestamp": "2026-12-02T20:00:00+00:00",
+                "predicted_drift_score": 0.6511,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8394,
+                    "hrv_rmssd_ms": 1.667,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0251
+                }
+            },
+            {
+                "hours_ahead": 46,
+                "timestamp": "2026-12-02T21:00:00+00:00",
+                "predicted_drift_score": 0.6512,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8394,
+                    "hrv_rmssd_ms": 1.6672,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0252
+                }
+            },
+            {
+                "hours_ahead": 47,
+                "timestamp": "2026-12-02T22:00:00+00:00",
+                "predicted_drift_score": 0.6512,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8394,
+                    "hrv_rmssd_ms": 1.6674,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0253
+                }
+            },
+            {
+                "hours_ahead": 48,
+                "timestamp": "2026-12-02T23:00:00+00:00",
+                "predicted_drift_score": 0.6512,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.1955,
+                    "core_temp_c": 0.2192,
+                    "heart_rate_bpm": 0.8394,
+                    "hrv_rmssd_ms": 1.6675,
+                    "sleep_hours_last_24h": -0.1334,
+                    "spo2_pct": 1.0254
+                }
+            }
+        ]
+    },
+    {
+        "crew_id": "AST-03",
+        "generated_at": "2026-12-04T01:39:25.794490+00:00",
+        "horizon_hours": 48,
+        "model_used": {
+            "drift_score": "persistence",
+            "metric_z_scores": {
+                "bp_systolic_mmhg": "persistence",
+                "core_temp_c": "persistence",
+                "heart_rate_bpm": "persistence",
+                "hrv_rmssd_ms": "persistence",
+                "sleep_hours_last_24h": "persistence",
+                "spo2_pct": "linear_trend"
+            }
+        },
+        "predictions": [
+            {
+                "hours_ahead": 1,
+                "timestamp": "2026-12-01T00:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2303
+                }
+            },
+            {
+                "hours_ahead": 2,
+                "timestamp": "2026-12-01T01:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2334
+                }
+            },
+            {
+                "hours_ahead": 3,
+                "timestamp": "2026-12-01T02:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2362
+                }
+            },
+            {
+                "hours_ahead": 4,
+                "timestamp": "2026-12-01T03:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2387
+                }
+            },
+            {
+                "hours_ahead": 5,
+                "timestamp": "2026-12-01T04:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.241
+                }
+            },
+            {
+                "hours_ahead": 6,
+                "timestamp": "2026-12-01T05:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.243
+                }
+            },
+            {
+                "hours_ahead": 7,
+                "timestamp": "2026-12-01T06:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2449
+                }
+            },
+            {
+                "hours_ahead": 8,
+                "timestamp": "2026-12-01T07:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2465
+                }
+            },
+            {
+                "hours_ahead": 9,
+                "timestamp": "2026-12-01T08:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.248
+                }
+            },
+            {
+                "hours_ahead": 10,
+                "timestamp": "2026-12-01T09:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2494
+                }
+            },
+            {
+                "hours_ahead": 11,
+                "timestamp": "2026-12-01T10:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2506
+                }
+            },
+            {
+                "hours_ahead": 12,
+                "timestamp": "2026-12-01T11:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2517
+                }
+            },
+            {
+                "hours_ahead": 13,
+                "timestamp": "2026-12-01T12:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2526
+                }
+            },
+            {
+                "hours_ahead": 14,
+                "timestamp": "2026-12-01T13:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2535
+                }
+            },
+            {
+                "hours_ahead": 15,
+                "timestamp": "2026-12-01T14:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2543
+                }
+            },
+            {
+                "hours_ahead": 16,
+                "timestamp": "2026-12-01T15:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.255
+                }
+            },
+            {
+                "hours_ahead": 17,
+                "timestamp": "2026-12-01T16:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2557
+                }
+            },
+            {
+                "hours_ahead": 18,
+                "timestamp": "2026-12-01T17:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2562
+                }
+            },
+            {
+                "hours_ahead": 19,
+                "timestamp": "2026-12-01T18:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2568
+                }
+            },
+            {
+                "hours_ahead": 20,
+                "timestamp": "2026-12-01T19:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2572
+                }
+            },
+            {
+                "hours_ahead": 21,
+                "timestamp": "2026-12-01T20:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2576
+                }
+            },
+            {
+                "hours_ahead": 22,
+                "timestamp": "2026-12-01T21:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.258
+                }
+            },
+            {
+                "hours_ahead": 23,
+                "timestamp": "2026-12-01T22:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2584
+                }
+            },
+            {
+                "hours_ahead": 24,
+                "timestamp": "2026-12-01T23:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2587
+                }
+            },
+            {
+                "hours_ahead": 25,
+                "timestamp": "2026-12-02T00:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2589
+                }
+            },
+            {
+                "hours_ahead": 26,
+                "timestamp": "2026-12-02T01:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2592
+                }
+            },
+            {
+                "hours_ahead": 27,
+                "timestamp": "2026-12-02T02:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2594
+                }
+            },
+            {
+                "hours_ahead": 28,
+                "timestamp": "2026-12-02T03:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2596
+                }
+            },
+            {
+                "hours_ahead": 29,
+                "timestamp": "2026-12-02T04:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2598
+                }
+            },
+            {
+                "hours_ahead": 30,
+                "timestamp": "2026-12-02T05:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.26
+                }
+            },
+            {
+                "hours_ahead": 31,
+                "timestamp": "2026-12-02T06:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2601
+                }
+            },
+            {
+                "hours_ahead": 32,
+                "timestamp": "2026-12-02T07:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2602
+                }
+            },
+            {
+                "hours_ahead": 33,
+                "timestamp": "2026-12-02T08:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2604
+                }
+            },
+            {
+                "hours_ahead": 34,
+                "timestamp": "2026-12-02T09:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2605
+                }
+            },
+            {
+                "hours_ahead": 35,
+                "timestamp": "2026-12-02T10:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2606
+                }
+            },
+            {
+                "hours_ahead": 36,
+                "timestamp": "2026-12-02T11:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2607
+                }
+            },
+            {
+                "hours_ahead": 37,
+                "timestamp": "2026-12-02T12:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2607
+                }
+            },
+            {
+                "hours_ahead": 38,
+                "timestamp": "2026-12-02T13:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2608
+                }
+            },
+            {
+                "hours_ahead": 39,
+                "timestamp": "2026-12-02T14:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2609
+                }
+            },
+            {
+                "hours_ahead": 40,
+                "timestamp": "2026-12-02T15:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2609
+                }
+            },
+            {
+                "hours_ahead": 41,
+                "timestamp": "2026-12-02T16:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.261
+                }
+            },
+            {
+                "hours_ahead": 42,
+                "timestamp": "2026-12-02T17:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.261
+                }
+            },
+            {
+                "hours_ahead": 43,
+                "timestamp": "2026-12-02T18:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2611
+                }
+            },
+            {
+                "hours_ahead": 44,
+                "timestamp": "2026-12-02T19:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2611
+                }
+            },
+            {
+                "hours_ahead": 45,
+                "timestamp": "2026-12-02T20:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2611
+                }
+            },
+            {
+                "hours_ahead": 46,
+                "timestamp": "2026-12-02T21:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2612
+                }
+            },
+            {
+                "hours_ahead": 47,
+                "timestamp": "2026-12-02T22:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2612
+                }
+            },
+            {
+                "hours_ahead": 48,
+                "timestamp": "2026-12-02T23:00:00+00:00",
+                "predicted_drift_score": 0.135,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.4171,
+                    "core_temp_c": 0.2058,
+                    "heart_rate_bpm": 0.2262,
+                    "hrv_rmssd_ms": 0.3782,
+                    "sleep_hours_last_24h": -0.6628,
+                    "spo2_pct": -0.2612
+                }
+            }
+        ]
+    },
+    {
+        "crew_id": "AST-04",
+        "generated_at": "2026-12-04T01:39:25.823498+00:00",
+        "horizon_hours": 48,
+        "model_used": {
+            "drift_score": "persistence",
+            "metric_z_scores": {
+                "bp_systolic_mmhg": "linear_trend",
+                "core_temp_c": "linear_trend",
+                "heart_rate_bpm": "linear_trend",
+                "hrv_rmssd_ms": "persistence",
+                "sleep_hours_last_24h": "persistence",
+                "spo2_pct": "persistence"
+            }
+        },
+        "predictions": [
+            {
+                "hours_ahead": 1,
+                "timestamp": "2026-12-01T00:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1356,
+                    "core_temp_c": 0.0894,
+                    "heart_rate_bpm": 0.0436,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 2,
+                "timestamp": "2026-12-01T01:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1329,
+                    "core_temp_c": 0.0824,
+                    "heart_rate_bpm": 0.0357,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 3,
+                "timestamp": "2026-12-01T02:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1304,
+                    "core_temp_c": 0.0762,
+                    "heart_rate_bpm": 0.0285,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 4,
+                "timestamp": "2026-12-01T03:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1282,
+                    "core_temp_c": 0.0706,
+                    "heart_rate_bpm": 0.0221,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 5,
+                "timestamp": "2026-12-01T04:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1262,
+                    "core_temp_c": 0.0655,
+                    "heart_rate_bpm": 0.0163,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 6,
+                "timestamp": "2026-12-01T05:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1244,
+                    "core_temp_c": 0.0609,
+                    "heart_rate_bpm": 0.0111,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 7,
+                "timestamp": "2026-12-01T06:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1228,
+                    "core_temp_c": 0.0568,
+                    "heart_rate_bpm": 0.0064,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 8,
+                "timestamp": "2026-12-01T07:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1214,
+                    "core_temp_c": 0.0531,
+                    "heart_rate_bpm": 0.0022,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 9,
+                "timestamp": "2026-12-01T08:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1201,
+                    "core_temp_c": 0.0498,
+                    "heart_rate_bpm": -0.0016,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 10,
+                "timestamp": "2026-12-01T09:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1189,
+                    "core_temp_c": 0.0468,
+                    "heart_rate_bpm": -0.005,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 11,
+                "timestamp": "2026-12-01T10:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1179,
+                    "core_temp_c": 0.0441,
+                    "heart_rate_bpm": -0.0081,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 12,
+                "timestamp": "2026-12-01T11:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1169,
+                    "core_temp_c": 0.0417,
+                    "heart_rate_bpm": -0.0108,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 13,
+                "timestamp": "2026-12-01T12:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1161,
+                    "core_temp_c": 0.0395,
+                    "heart_rate_bpm": -0.0133,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 14,
+                "timestamp": "2026-12-01T13:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1153,
+                    "core_temp_c": 0.0376,
+                    "heart_rate_bpm": -0.0156,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 15,
+                "timestamp": "2026-12-01T14:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1146,
+                    "core_temp_c": 0.0358,
+                    "heart_rate_bpm": -0.0176,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 16,
+                "timestamp": "2026-12-01T15:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.114,
+                    "core_temp_c": 0.0342,
+                    "heart_rate_bpm": -0.0194,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 17,
+                "timestamp": "2026-12-01T16:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1134,
+                    "core_temp_c": 0.0328,
+                    "heart_rate_bpm": -0.021,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 18,
+                "timestamp": "2026-12-01T17:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1129,
+                    "core_temp_c": 0.0315,
+                    "heart_rate_bpm": -0.0225,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 19,
+                "timestamp": "2026-12-01T18:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1125,
+                    "core_temp_c": 0.0303,
+                    "heart_rate_bpm": -0.0238,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 20,
+                "timestamp": "2026-12-01T19:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.112,
+                    "core_temp_c": 0.0293,
+                    "heart_rate_bpm": -0.025,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 21,
+                "timestamp": "2026-12-01T20:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1117,
+                    "core_temp_c": 0.0283,
+                    "heart_rate_bpm": -0.0261,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 22,
+                "timestamp": "2026-12-01T21:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1113,
+                    "core_temp_c": 0.0275,
+                    "heart_rate_bpm": -0.027,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 23,
+                "timestamp": "2026-12-01T22:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.111,
+                    "core_temp_c": 0.0267,
+                    "heart_rate_bpm": -0.0279,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 24,
+                "timestamp": "2026-12-01T23:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1108,
+                    "core_temp_c": 0.0261,
+                    "heart_rate_bpm": -0.0287,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 25,
+                "timestamp": "2026-12-02T00:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1105,
+                    "core_temp_c": 0.0254,
+                    "heart_rate_bpm": -0.0294,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 26,
+                "timestamp": "2026-12-02T01:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1103,
+                    "core_temp_c": 0.0249,
+                    "heart_rate_bpm": -0.03,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 27,
+                "timestamp": "2026-12-02T02:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1101,
+                    "core_temp_c": 0.0244,
+                    "heart_rate_bpm": -0.0306,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 28,
+                "timestamp": "2026-12-02T03:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.11,
+                    "core_temp_c": 0.0239,
+                    "heart_rate_bpm": -0.0311,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 29,
+                "timestamp": "2026-12-02T04:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1098,
+                    "core_temp_c": 0.0235,
+                    "heart_rate_bpm": -0.0316,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 30,
+                "timestamp": "2026-12-02T05:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1097,
+                    "core_temp_c": 0.0232,
+                    "heart_rate_bpm": -0.032,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 31,
+                "timestamp": "2026-12-02T06:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1095,
+                    "core_temp_c": 0.0228,
+                    "heart_rate_bpm": -0.0324,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 32,
+                "timestamp": "2026-12-02T07:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1094,
+                    "core_temp_c": 0.0226,
+                    "heart_rate_bpm": -0.0327,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 33,
+                "timestamp": "2026-12-02T08:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1093,
+                    "core_temp_c": 0.0223,
+                    "heart_rate_bpm": -0.033,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 34,
+                "timestamp": "2026-12-02T09:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1092,
+                    "core_temp_c": 0.022,
+                    "heart_rate_bpm": -0.0333,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 35,
+                "timestamp": "2026-12-02T10:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1091,
+                    "core_temp_c": 0.0218,
+                    "heart_rate_bpm": -0.0335,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 36,
+                "timestamp": "2026-12-02T11:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.109,
+                    "core_temp_c": 0.0216,
+                    "heart_rate_bpm": -0.0337,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 37,
+                "timestamp": "2026-12-02T12:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.109,
+                    "core_temp_c": 0.0215,
+                    "heart_rate_bpm": -0.0339,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 38,
+                "timestamp": "2026-12-02T13:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1089,
+                    "core_temp_c": 0.0213,
+                    "heart_rate_bpm": -0.0341,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 39,
+                "timestamp": "2026-12-02T14:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1089,
+                    "core_temp_c": 0.0212,
+                    "heart_rate_bpm": -0.0343,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 40,
+                "timestamp": "2026-12-02T15:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1088,
+                    "core_temp_c": 0.021,
+                    "heart_rate_bpm": -0.0344,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 41,
+                "timestamp": "2026-12-02T16:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1088,
+                    "core_temp_c": 0.0209,
+                    "heart_rate_bpm": -0.0346,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 42,
+                "timestamp": "2026-12-02T17:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1087,
+                    "core_temp_c": 0.0208,
+                    "heart_rate_bpm": -0.0347,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 43,
+                "timestamp": "2026-12-02T18:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1087,
+                    "core_temp_c": 0.0207,
+                    "heart_rate_bpm": -0.0348,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 44,
+                "timestamp": "2026-12-02T19:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1087,
+                    "core_temp_c": 0.0207,
+                    "heart_rate_bpm": -0.0349,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 45,
+                "timestamp": "2026-12-02T20:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1086,
+                    "core_temp_c": 0.0206,
+                    "heart_rate_bpm": -0.035,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 46,
+                "timestamp": "2026-12-02T21:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1086,
+                    "core_temp_c": 0.0205,
+                    "heart_rate_bpm": -0.035,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 47,
+                "timestamp": "2026-12-02T22:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1086,
+                    "core_temp_c": 0.0204,
+                    "heart_rate_bpm": -0.0351,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            },
+            {
+                "hours_ahead": 48,
+                "timestamp": "2026-12-02T23:00:00+00:00",
+                "predicted_drift_score": 0.0859,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": -0.1086,
+                    "core_temp_c": 0.0204,
+                    "heart_rate_bpm": -0.0352,
+                    "hrv_rmssd_ms": 0.0182,
+                    "sleep_hours_last_24h": 0.3476,
+                    "spo2_pct": -0.1169
+                }
+            }
+        ]
+    },
+    {
+        "crew_id": "AST-05",
+        "generated_at": "2026-12-04T01:39:25.846937+00:00",
+        "horizon_hours": 48,
+        "model_used": {
+            "drift_score": "persistence",
+            "metric_z_scores": {
+                "bp_systolic_mmhg": "linear_trend",
+                "core_temp_c": "linear_trend",
+                "heart_rate_bpm": "persistence",
+                "hrv_rmssd_ms": "persistence",
+                "sleep_hours_last_24h": "persistence",
+                "spo2_pct": "persistence"
+            }
+        },
+        "predictions": [
+            {
+                "hours_ahead": 1,
+                "timestamp": "2026-12-01T00:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0866,
+                    "core_temp_c": 0.1044,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 2,
+                "timestamp": "2026-12-01T01:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0787,
+                    "core_temp_c": 0.1016,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 3,
+                "timestamp": "2026-12-01T02:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0717,
+                    "core_temp_c": 0.0991,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 4,
+                "timestamp": "2026-12-01T03:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0653,
+                    "core_temp_c": 0.0968,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 5,
+                "timestamp": "2026-12-01T04:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0596,
+                    "core_temp_c": 0.0947,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 6,
+                "timestamp": "2026-12-01T05:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0545,
+                    "core_temp_c": 0.0928,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 7,
+                "timestamp": "2026-12-01T06:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0498,
+                    "core_temp_c": 0.0911,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 8,
+                "timestamp": "2026-12-01T07:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0457,
+                    "core_temp_c": 0.0896,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 9,
+                "timestamp": "2026-12-01T08:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0419,
+                    "core_temp_c": 0.0883,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 10,
+                "timestamp": "2026-12-01T09:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0385,
+                    "core_temp_c": 0.0871,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 11,
+                "timestamp": "2026-12-01T10:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0355,
+                    "core_temp_c": 0.086,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 12,
+                "timestamp": "2026-12-01T11:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0327,
+                    "core_temp_c": 0.085,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 13,
+                "timestamp": "2026-12-01T12:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0303,
+                    "core_temp_c": 0.0841,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 14,
+                "timestamp": "2026-12-01T13:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0281,
+                    "core_temp_c": 0.0833,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 15,
+                "timestamp": "2026-12-01T14:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0261,
+                    "core_temp_c": 0.0826,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 16,
+                "timestamp": "2026-12-01T15:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0243,
+                    "core_temp_c": 0.0819,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 17,
+                "timestamp": "2026-12-01T16:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0227,
+                    "core_temp_c": 0.0813,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 18,
+                "timestamp": "2026-12-01T17:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0212,
+                    "core_temp_c": 0.0808,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 19,
+                "timestamp": "2026-12-01T18:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0199,
+                    "core_temp_c": 0.0803,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 20,
+                "timestamp": "2026-12-01T19:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0187,
+                    "core_temp_c": 0.0799,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 21,
+                "timestamp": "2026-12-01T20:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0177,
+                    "core_temp_c": 0.0795,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 22,
+                "timestamp": "2026-12-01T21:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0167,
+                    "core_temp_c": 0.0792,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 23,
+                "timestamp": "2026-12-01T22:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0159,
+                    "core_temp_c": 0.0789,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 24,
+                "timestamp": "2026-12-01T23:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0151,
+                    "core_temp_c": 0.0786,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 25,
+                "timestamp": "2026-12-02T00:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0144,
+                    "core_temp_c": 0.0783,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 26,
+                "timestamp": "2026-12-02T01:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0138,
+                    "core_temp_c": 0.0781,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 27,
+                "timestamp": "2026-12-02T02:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0132,
+                    "core_temp_c": 0.0779,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 28,
+                "timestamp": "2026-12-02T03:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0127,
+                    "core_temp_c": 0.0777,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 29,
+                "timestamp": "2026-12-02T04:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0122,
+                    "core_temp_c": 0.0775,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 30,
+                "timestamp": "2026-12-02T05:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0118,
+                    "core_temp_c": 0.0774,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 31,
+                "timestamp": "2026-12-02T06:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0115,
+                    "core_temp_c": 0.0773,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 32,
+                "timestamp": "2026-12-02T07:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0111,
+                    "core_temp_c": 0.0771,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 33,
+                "timestamp": "2026-12-02T08:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0108,
+                    "core_temp_c": 0.077,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 34,
+                "timestamp": "2026-12-02T09:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0106,
+                    "core_temp_c": 0.0769,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 35,
+                "timestamp": "2026-12-02T10:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0103,
+                    "core_temp_c": 0.0769,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 36,
+                "timestamp": "2026-12-02T11:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0101,
+                    "core_temp_c": 0.0768,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 37,
+                "timestamp": "2026-12-02T12:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0099,
+                    "core_temp_c": 0.0767,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 38,
+                "timestamp": "2026-12-02T13:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0097,
+                    "core_temp_c": 0.0766,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 39,
+                "timestamp": "2026-12-02T14:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0096,
+                    "core_temp_c": 0.0766,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 40,
+                "timestamp": "2026-12-02T15:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0094,
+                    "core_temp_c": 0.0765,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 41,
+                "timestamp": "2026-12-02T16:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0093,
+                    "core_temp_c": 0.0765,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 42,
+                "timestamp": "2026-12-02T17:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0092,
+                    "core_temp_c": 0.0764,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 43,
+                "timestamp": "2026-12-02T18:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0091,
+                    "core_temp_c": 0.0764,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 44,
+                "timestamp": "2026-12-02T19:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.009,
+                    "core_temp_c": 0.0764,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 45,
+                "timestamp": "2026-12-02T20:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0089,
+                    "core_temp_c": 0.0763,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 46,
+                "timestamp": "2026-12-02T21:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0088,
+                    "core_temp_c": 0.0763,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 47,
+                "timestamp": "2026-12-02T22:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0087,
+                    "core_temp_c": 0.0763,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            },
+            {
+                "hours_ahead": 48,
+                "timestamp": "2026-12-02T23:00:00+00:00",
+                "predicted_drift_score": 0.1127,
+                "predicted_metric_z_scores": {
+                    "bp_systolic_mmhg": 0.0087,
+                    "core_temp_c": 0.0763,
+                    "heart_rate_bpm": 0.1809,
+                    "hrv_rmssd_ms": 0.0424,
+                    "sleep_hours_last_24h": -0.3682,
+                    "spo2_pct": 0.2498
+                }
+            }
+        ]
+    }
+]
