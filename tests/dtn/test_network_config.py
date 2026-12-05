@@ -12,6 +12,7 @@ def test_default_config():
     print("Data rate:", config.data_rate_bps, "bps")
     print("Latency:", config.latency_seconds, "seconds")
     print("ACK timeout:", config.ack_timeout_seconds, "seconds")
+    print("Non-critical packet TTL:", config.packet_ttl_seconds, "seconds")
     print("Storage:", config.storage_capacity_bytes, "bytes")
 
     print("\nConfiguration test passed!")
