@@ -66,12 +66,22 @@ function series(a) {
 }
 export const login = (u,p) => { const a = S.users.find((x)=>x.username===u&&x.password===p&&x.active);
   if (!a) throw new Error("Wrong username or password."); return { token:"mock-"+u, user:{username:a.username,name:a.name,role:a.role,astronaut_id:a.astronaut_id} }; };
-export const crew = () => S.crew.map((a) => ({ attending:attending(a.id), id:a.id,name:a.name,role:a.role,status:a.status,drift:a.drift,vitals:a.vitals,updated_at:a.updated_at,
+const baselineOf = (idx) => Object.fromEntries(Object.entries(BASE).map(([k,[c,w]]) => [k,[+(c+idx*(k==="hr"?1:0)-w).toFixed(1), +(c+idx*(k==="hr"?1:0)+w).toFixed(1)]]));
+export const crew = () => S.crew.map((a, idx) => ({ attending:attending(a.id), id:a.id,name:a.name,role:a.role,status:a.status,drift:a.drift,vitals:a.vitals,updated_at:a.updated_at,
+  baseline:baselineOf(idx),
   unacked_critical:a.alerts.filter((x)=>x.level==="critical"&&!x.acked_by).length,
   trend:series(a).filter((p)=>p.h<=0).slice(-12).map((p)=>p.hrv) }));
 export const astronaut = (id) => { const a = find(id), idx = S.crew.indexOf(a);
-  const baseline = Object.fromEntries(Object.entries(BASE).map(([k,[c,w]]) => [k,[+(c+idx*(k==="hr"?1:0)-w).toFixed(1), +(c+idx*(k==="hr"?1:0)+w).toFixed(1)]]));
-  return { ...a, baseline, series:series(a), checkin:S.checkins.filter((c)=>c.astronaut_id===id).at(-1)||null }; };
+  return { ...a, baseline:baselineOf(idx), series:series(a), checkin:S.checkins.filter((c)=>c.astronaut_id===id).at(-1)||null }; };
+// Mission and cabin dashboard data. The real backend builds the same shapes from the cabin dataset.
+export const mission = () => ({ day: 21 });
+export const cabin = () => {
+  const ranges = { pressure_kpa:[100.8,101.8], co2_ppm:[1580,2620], temp_c:[20.6,22.4], radiation_usv_hr:[0,30] };
+  const point = (h) => ({ h, pressure_kpa:+(101.3+Math.sin(h*.9)*.12).toFixed(2), co2_ppm:Math.round(2100+Math.sin(h/24*2*Math.PI)*320+Math.sin(h*1.7)*40),
+    temp_c:+(21.5+Math.sin(h/24*2*Math.PI+1)*.35).toFixed(1), radiation_usv_hr:+(18.6+Math.sin(h*1.3)*.8).toFixed(1) });
+  const series = Array.from({ length: 24 }, (_, i) => point(i - 23)), { h, ...now } = series.at(-1);
+  return { now:{ ...now, lighting:"NIGHT_RED_DIM" }, ranges, series };
+};
 export const forecast = (id) => { const a = find(id), base = {nominal:8,advisory:35,critical:70}[a.status], slope = {nominal:.02,advisory:.25,critical:.5}[a.status];
   const points = []; for (let h=0; h<=48; h+=4) { const r = Math.min(100, base+slope*h), s = 6+h*.2; points.push({ h, risk:+r.toFixed(0), lo:Math.max(0,+(r-s).toFixed(0)), hi:Math.min(100,+(r+s).toFixed(0)) }); }
   const peak = points[points.length-1];

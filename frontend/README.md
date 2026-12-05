@@ -59,3 +59,15 @@ Contract additions: `POST /api/crew/{id}/countermeasures/apply` takes `{protocol
 ## Written recommendations and "who is handling"
 - Surgeons can write their own recommendation (title, instructions, optional supplies) on an astronaut's page. Endpoint: `POST /crew/{id}/recommendations` with `{title, text, supplies: [{item, needed}]}`. It creates a task with `protocol: "custom"`, so it follows the same Done and stock-update path as the suggested protocols. Reject `needed` above stock.
 - `GET /crew` rows now carry `attending`: `null`, or `{name, open_actions, since}` = the surgeon who last sent an open action (ignore tasks sent by "System"). The roster shows "Handled by ..." and the astronaut page shows a banner. This is information only; it does not block a second surgeon.
+
+## Mission dashboard (staff home, `/`)
+Two new reads feed the top of the page. The page still works if either fails (that block shows a short message).
+- `GET /mission` -> `{ day: 21 }` (mission day, counted from the start of the telemetry log).
+- `GET /cabin` -> `{ now, ranges, series }`
+  - `now`: `{ pressure_kpa, co2_ppm, temp_c, radiation_usv_hr, lighting }` (`lighting` is `DAY_BLUE_ENRICHED` or `NIGHT_RED_DIM`, as in the cabin dataset).
+  - `ranges`: `{ pressure_kpa: [lo, hi], co2_ppm: [..], temp_c: [..], radiation_usv_hr: [..] }`, the normal range used for the Normal / High / Low word and the shaded band.
+  - `series`: the last 24 hours, one point per hour, `{ h: -23..0, pressure_kpa, co2_ppm, temp_c, radiation_usv_hr }`.
+- `GET /crew` rows now also carry `baseline`: `{ hr: [lo, hi], hrv: [..], temp: [..], sleep: [..], ... }` (same shape as on `/crew/{id}`), so each crew card can say Normal / High / Low for each vital.
+- Distance from Earth is computed in the browser from the signal delay (live NASA DSN value when available).
+- An astronaut's `file.age`, `file.blood` and `file.allergies` may be `null`; the page then shows "Not recorded".
+- The astronaut page order is: information, vitals / trends / forecast, why this status, recommended actions, medical file and alerts.

@@ -24,10 +24,10 @@ test("login succeeds and shows the crew", async () => {
 });
 test("admin cannot see Acknowledge, medical can", async () => {
   const { unmount } = show("/crew/AST-02", { username: "a", name: "A", role: "admin" });
-  await userEvent.click(await screen.findByRole("tab", { name: /file and alerts/i }));
+  await screen.findByText(/alert history/i);
   expect(screen.queryByRole("button", { name: /acknowledge/i })).toBeNull(); unmount();
   show("/crew/AST-02", { username: "m", name: "M", role: "medical" });
-  await userEvent.click(await screen.findByRole("tab", { name: /file and alerts/i }));
+  await screen.findByText(/alert history/i);
   expect(screen.getByRole("button", { name: /acknowledge/i })).toBeInTheDocument();
 });
 test("non-admin visiting /scenario sees the role message", async () => {
@@ -139,4 +139,59 @@ test("a written recommendation reaches the astronaut and checks stock", async ()
   const t = M.tasks("AST-04").find((x) => x.protocol === "custom");
   expect(t).toMatchObject({ label: "Rest and fluids", how: "Drink water and rest for two hours.", assigned_by: "Flight Surgeon 1", supplies: [{ item: "electrolyte_packs", needed: 1 }] });
   expect(() => M.recommend("AST-04", { title: "x", text: "y", supplies: [{ item: "electrolyte_packs", needed: 99 }] })).toThrow(/Only 6/);
+});
+
+test("dashboard shows mission, cabin and crew cards with the most urgent first", async () => {
+  show("/", { username: "m", name: "M", role: "medical" });
+  expect(await screen.findByText("Mission dashboard")).toBeInTheDocument();
+  expect(screen.getByText("Crew health")).toBeInTheDocument();
+  expect(screen.getByText("Distance from Earth")).toBeInTheDocument();
+  expect(screen.getByText("Mission day")).toBeInTheDocument();
+  expect(await screen.findByText("Cabin environment")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /pressure/i })).toBeInTheDocument();
+  const cards = screen.getAllByRole("article").map((c) => c.getAttribute("aria-label"));
+  expect(cards).toHaveLength(5);
+  expect(cards[0]).toMatch(/Critical/); expect(cards[1]).toMatch(/Advisory/); expect(cards.at(-1)).toMatch(/Nominal/);
+});
+test("crew cards mark each vital against the astronaut's own range, with a word and not only colour", async () => {
+  show("/", { username: "m", name: "M", role: "medical" });
+  const card = await screen.findByRole("article", { name: /Dr\. Karim H\., Critical/ });
+  expect(card).toHaveTextContent(/Heart rate/); expect(card).toHaveTextContent(/High/); expect(card).toHaveTextContent(/Low/);
+  expect(card).toHaveTextContent(/critical alert not acknowledged/i);
+});
+test("the dashboard keeps the search and the status filter", async () => {
+  show("/", { username: "m", name: "M", role: "medical" });
+  await userEvent.type(await screen.findByLabelText(/search/i), "karim");
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  await userEvent.clear(screen.getByLabelText(/search/i));
+  await userEvent.click(screen.getByRole("button", { name: /advisory/i }));
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByRole("article")).toHaveAccessibleName(/Advisory/);
+});
+test("cabin readings can be charted one at a time", async () => {
+  show("/", { username: "m", name: "M", role: "medical" });
+  const t = await screen.findByRole("button", { name: /temperature/i });
+  await userEvent.click(t); expect(t).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("img", { name: /temperature, last 24 hours/i })).toBeInTheDocument();
+});
+test("on an astronaut page the vitals come before the recommended actions", async () => {
+  show("/crew/AST-02", { username: "m", name: "M", role: "medical" });
+  const vitals = await screen.findByText("Heart rate"), why = screen.getByText("Why this status"), actions = await screen.findByText("Recommended actions");
+  expect(vitals.compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(why.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText(/medical file and alerts/i).compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+});
+test("astronaut information shows every field, and says so when one is not recorded", async () => {
+  show("/crew/AST-02", { username: "m", name: "M", role: "medical" });
+  const info = await screen.findByLabelText(/astronaut information/i);
+  expect(info).toHaveTextContent("AST-02"); expect(info).toHaveTextContent("38"); expect(info).toHaveTextContent("A+");
+  expect(screen.getByText(/Allergies: Penicillin/)).toBeInTheDocument();
+  expect(screen.getByText("Mission Physician")).toBeInTheDocument();
+});
+test("missing age, blood type or allergies read Not recorded", async () => {
+  vi.spyOn(M, "astronaut").mockImplementation(() => ({ ...M.crew()[0], file: { age: null, blood: null, allergies: null, notes: "" }, drivers: [], alerts: [], series: [], baseline: M.crew()[0].baseline }));
+  show("/crew/AST-01", { username: "m", name: "M", role: "medical" });
+  const info = await screen.findByLabelText(/astronaut information/i);
+  expect(info.textContent.match(/Not recorded/g)).toHaveLength(2);
+  expect(screen.getByText(/Allergies: Not recorded/)).toBeInTheDocument();
 });

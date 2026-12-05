@@ -28,7 +28,7 @@ function Shell({ children, theme, toggleTheme }) {
         <Link to="/" className="brand"><Logo /><span><b>BioAstra</b><small>Crew health and comms</small></span></Link>
         <nav className="main" aria-label="Main">
           {astro ? <><Nav to="/me" icon="me">My day</Nav><Nav to="/supplies" icon="supplies">Supplies</Nav></> :
-            <><Nav to="/" icon="crew" end>Crew</Nav><Nav to="/comms" icon="comms">Communications</Nav><Nav to="/supplies" icon="supplies">Supplies</Nav>
+            <><Nav to="/" icon="crew" end>Dashboard</Nav><Nav to="/comms" icon="comms">Communications</Nav><Nav to="/supplies" icon="supplies">Supplies</Nav>
               {can("scenario") && <Nav to="/scenario" icon="scenario">Simulation</Nav>}{can("accounts") && <Nav to="/admin/accounts" icon="accounts">Accounts</Nav>}</>}
         </nav>
         <div className="side-foot">

@@ -1,8 +1,13 @@
 import * as M from "./mock.js";
 import { getSpaceWeather, interpret } from "./spaceweather.js";
 
+<<<<<<< Updated upstream
 // Tests use the in-memory contract; development and production call the real FastAPI API.
 export const USE_MOCK = import.meta.env.MODE === "test";
+=======
+// true = in-memory fake backend. false = real FastAPI calls to /api/... (see README for the endpoint list).
+export const USE_MOCK = true;
+>>>>>>> Stashed changes
 
 async function http(method, path, body) {
   const t = sessionStorage.getItem("ba_token");
@@ -29,7 +34,7 @@ export { getSpaceWeather };
 export const getLink = async () => {
   const base = await go(M.link, "GET", "/comms/link"), sw = await getSpaceWeather(), i = interpret(sw), d = sw.dsn.value;
   const out = { ...base };
-  if (d) { out.one_way_min = d.one_way_min; out.delay_source = `NASA DSN, ${d.target}`; }
+  if (d) { out.one_way_min = d.one_way_min; out.one_way_s = d.rtlt_s / 2; out.delay_source = `NASA DSN, ${d.target}`; }
   if (i.blackout) { if (out.state !== "blackout") { out.state = "blackout"; out.blackout_ends_in_min = 60; out.next_window_in_min = 60; } out.blackout_source = `NOAA radio blackout R${i.r}, end time estimated`; }
   return out;
 };
@@ -48,4 +53,11 @@ export const completeTask = (taskId, used) => go(() => M.completeTask(taskId, us
 export const markTaskNotDone = (taskId) => go(() => M.markTaskNotDone(taskId), "POST", `/tasks/${segment(taskId)}/not-done`, {});
 export const logUse = (id, used) => go(() => M.logUse(id, used), "POST", "/supplies/use", { astronaut_id: id, used });
 export const getUsage = () => go(M.usage, "GET", "/supplies/usage");
+
 export const submitCheckin = (id, c) => go(() => M.checkin(id, c), "POST", `/crew/${segment(id)}/checkin`, c);
+
+export const submitCheckin = (id, c) => go(() => M.checkin(id, c), "POST", `/crew/${id}/checkin`, c);
+// Mission dashboard (staff Crew page). Mission: { day }. Cabin: { now, ranges, series } - see README.
+export const getMission = () => go(M.mission, "GET", "/mission");
+export const getCabin = () => go(M.cabin, "GET", "/cabin");
+

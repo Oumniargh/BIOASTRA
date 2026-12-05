@@ -31,3 +31,18 @@ export function ForecastChart({ points }) {
     </ResponsiveContainer></div>
   );
 }
+
+/** Last 24 hours of one cabin reading. Shaded band = the normal range for this cabin. */
+export function CabinChart({ data, metric, range, label }) {
+  const rows = data.map((p) => ({ ...p, band: range }));
+  return (
+    <div className="chart cabinChart" role="img" aria-label={`${label}, last 24 hours`}><ResponsiveContainer width="100%" height="100%">
+      <ComposedChart data={rows}>
+        <CartesianGrid stroke="var(--grid)" strokeOpacity={0.5} vertical={false} /><XAxis dataKey="h" {...axis} tickFormatter={(h) => (h === 0 ? "now" : `${h}h`)} interval={3} /><YAxis {...axis} domain={["auto", "auto"]} width={46} />
+        <Tooltip contentStyle={tip} />
+        <Area dataKey="band" stroke="none" fill="var(--accent)" fillOpacity={0.18} name="Normal range" isAnimationActive={false} />
+        <Line dataKey={metric} stroke="var(--measure)" strokeWidth={2.5} dot={false} name={label} isAnimationActive={false} />
+      </ComposedChart>
+    </ResponsiveContainer></div>
+  );
+}

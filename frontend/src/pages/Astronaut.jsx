@@ -10,6 +10,7 @@ import { usePolling } from "../hooks/usePolling.js";
 import { EmptyState, ErrorState, Spinner, StatusBadge, Tabs } from "../components/ui.jsx";
 import { BaselineChart, ForecastChart } from "../components/Charts.jsx";
 import { CountermeasureCard, VitalCard } from "../components/Cards.jsx";
+import { known } from "../components/Dashboard.jsx";
 
 /** What to do about this status: protocols that fit the health pattern and the supplies on board, and where each one stands. */
 function Actions({ id, canApply }) {
@@ -45,22 +46,30 @@ export default function Astronaut() {
   const d = a.data;
   const ack = async (alertId) => { await api.ackAlert(alertId); a.reload(); };
   const save = async () => { await api.saveNotes(id, notes); setSaved("Saved"); };
+  const allergyKnown = d.file.allergies && !/^(none|not recorded)$/i.test(d.file.allergies);
   return (
     <section>
-      <Link to="/" className="back">‹ Crew</Link>
+      <Link to="/" className="back">‹ Dashboard</Link>
       <div className="hero">
-        <div><h2>{d.name}</h2><div className="meta"><span>{d.id}</span><span>{d.role}</span><span>Age {d.file.age}</span><span>Blood {d.file.blood}</span><span>Updated {ago(d.updated_at)}</span></div>
-          <p className="allergy"><span aria-hidden="true">▲</span> Allergies: {d.file.allergies}</p></div><StatusBadge status={d.status} />
+        <div className="heroMain">
+          <span className="avatar big" aria-hidden="true">{d.id.slice(-2)}</span>
+          <div>
+            <span className="role">{d.role}</span>
+            <h2>{d.name}</h2>
+            <dl className="infoGrid" aria-label="Astronaut information">
+              <div><dt>ID</dt><dd>{d.id}</dd></div>
+              <div><dt>Age</dt><dd>{known(d.file.age)}</dd></div>
+              <div><dt>Blood type</dt><dd>{known(d.file.blood)}</dd></div>
+              <div><dt>Updated</dt><dd>{ago(d.updated_at)}</dd></div>
+            </dl>
+            <p className={`allergy ${allergyKnown ? "" : "none"}`}>{allergyKnown && <span aria-hidden="true">▲ </span>}Allergies: {known(d.file.allergies)}</p>
+          </div>
+        </div>
+        <div className="heroSide"><StatusBadge status={d.status} /><span className="small muted">Drift score <b>{d.drift.toFixed(1)}</b></span></div>
       </div>
       {d.checkin && <p className="panel">Latest check-in ({ago(d.checkin.at)}): <b>{d.checkin.feeling}</b>{d.checkin.symptoms?.length ? `, ${d.checkin.symptoms.join(", ")}` : ""}{d.checkin.note ? `. "${d.checkin.note}"` : ""}</p>}
-      <div className={`panel banner ${d.status}`}>
-        <h3>Why this status</h3>
-        {d.drivers.length === 0 ? <p className="muted">All vitals are within this astronaut's personal baseline.</p> :
-          <ol className="drivers">{[...d.drivers].sort((x, y) => Math.abs(y.delta_pct) - Math.abs(x.delta_pct)).map((x) =>
-            <li key={x.name}><b>{x.name}</b>: {x.delta_pct > 0 ? "+" : ""}{x.delta_pct}% vs own baseline. {x.note}.</li>)}</ol>}
-      </div>
-      <Actions id={id} canApply={can("apply")} />
-      <Tabs value={tab} onChange={setTab} tabs={[["overview", "Vitals"], ["trends", "Trends"], ["forecast", "48 h forecast"], ["file", "File and alerts"]]} />
+
+      <Tabs value={tab} onChange={setTab} tabs={[["overview", "Vitals"], ["trends", "Trends"], ["forecast", "48 h forecast"]]} />
 
       {tab === "overview" && <div className="vitals">{VITALS.map(([k, l, u]) => <VitalCard key={k} label={l} unit={u} value={d.vitals[k]} range={d.baseline[k]} />)}</div>}
 
@@ -73,15 +82,23 @@ export default function Astronaut() {
       {tab === "forecast" && (fc.loading && !fc.data ? <Spinner /> : fc.error ? <ErrorState message={fc.error} onRetry={fc.reload} /> :
         <div className="panel"><h3>Peak risk {fc.data.peak_risk}% in {fc.data.peak_in_hours} h</h3><p>{fc.data.explanation}</p><ForecastChart points={fc.data.points} /></div>)}
 
-      {tab === "file" && <>
-        <div className="panel"><h3>Medical file</h3>
-          <dl><dt>Age</dt><dd>{d.file.age}</dd><dt>Blood type</dt><dd>{d.file.blood}</dd><dt>Allergies</dt><dd>{d.file.allergies}</dd></dl>
-          <label>Notes<textarea rows={3} value={notes} readOnly={!can("notes")} onChange={(e) => { setNotes(e.target.value); setSaved(""); }} /></label>
-          {can("notes") && <button onClick={save}>Save notes</button>} {saved && <span role="status"> {saved}</span>}</div>
-        <div className="panel"><h3>Alert history</h3>
-          {d.alerts.length === 0 ? <p className="muted">No alerts for this astronaut.</p> : <ul className="plain">{d.alerts.map((al) => (
-            <li key={al.id} className="row"><span><b>{al.level === "critical" ? "■ Critical" : "▲ Advisory"}</b> {al.id}, {ago(al.created_at)}</span>
-              {al.acked_by ? <span className="muted">Acknowledged by {al.acked_by}</span> : can("ack") ? <button onClick={() => ack(al.id)}>Acknowledge</button> : <span className="muted">Not acknowledged</span>}</li>))}</ul>}</div></>}
+      <div className={`panel banner ${d.status}`}>
+        <h3>Why this status</h3>
+        {d.drivers.length === 0 ? <p className="muted">All vitals are within this astronaut's personal baseline.</p> :
+          <ol className="drivers">{[...d.drivers].sort((x, y) => Math.abs(y.delta_pct) - Math.abs(x.delta_pct)).map((x) =>
+            <li key={x.name}><b>{x.name}</b>: {x.delta_pct > 0 ? "+" : ""}{x.delta_pct}% vs own baseline. {x.note}.</li>)}</ol>}
+      </div>
+
+      <Actions id={id} canApply={can("apply")} />
+
+      <h3 className="sectionH">Medical file and alerts</h3>
+      <div className="panel"><h3>Medical file</h3>
+        <label>Notes<textarea rows={3} value={notes} readOnly={!can("notes")} onChange={(e) => { setNotes(e.target.value); setSaved(""); }} /></label>
+        {can("notes") && <button onClick={save}>Save notes</button>} {saved && <span role="status"> {saved}</span>}</div>
+      <div className="panel"><h3>Alert history</h3>
+        {d.alerts.length === 0 ? <p className="muted">No alerts for this astronaut.</p> : <ul className="plain">{d.alerts.map((al) => (
+          <li key={al.id} className="row"><span><b>{al.level === "critical" ? "■ Critical" : "▲ Advisory"}</b> {al.id}, {ago(al.created_at)}</span>
+            {al.acked_by ? <span className="muted">Acknowledged by {al.acked_by}</span> : can("ack") ? <button onClick={() => ack(al.id)}>Acknowledge</button> : <span className="muted">Not acknowledged</span>}</li>))}</ul>}</div>
     </section>
   );
 }
