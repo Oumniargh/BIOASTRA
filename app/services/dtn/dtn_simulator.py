@@ -6,6 +6,7 @@ from app.services.dtn.contact_manager import ContactManager
 from app.services.dtn.transmission_manager import TransmissionManager
 from app.services.dtn.blackout_manager import BlackoutManager
 from app.services.dtn.noaa_swpc_provider import NoaaSwpcProvider
+from app.services.dtn.packet_store import PacketStore
 
 
 class DTNSimulator:
@@ -14,7 +15,8 @@ class DTNSimulator:
     def __init__(
         self, csv_path, config, contact_windows, time_step=1.0,
         ack_policy=None, blackout_manager=None, blackout_intervals=None,
-        blackout_provider=None, link_context=None
+        blackout_provider=None, link_context=None, packet_store=None,
+        storage_path=None
     ):
         self.csv_path = Path(csv_path)
         self.config = config
@@ -37,6 +39,11 @@ class DTNSimulator:
             minimum_external_severity=config.noaa_minimum_severity,
         )
         self.link_context = link_context
+        # Durable by default; tests can isolate state with a temporary CSV path
+        # or inject an in-memory-compatible PacketStore implementation.
+        self.packet_store = packet_store or PacketStore(
+            storage_path or self.csv_path.with_suffix(".dtn.sqlite3")
+        )
 
         self.current_time = 0.0
         self.all_packets = []
@@ -45,23 +52,51 @@ class DTNSimulator:
         self.retry_not_before = {}
         self.expired_packets = []
         self.simulation_events = []
+        self._capacity_blocked_ids = set()
 
     def load_and_select_packets(self):
         self.all_packets = self.packet_loader.load_packets()
-        self.selected_packets = [
-            packet for packet in self.all_packets
-            if packet.historical_status == "QUEUED"
-        ]
-        self.selected_packets.sort(key=lambda packet: packet.t_s)
+        selected = []
+        for source_packet in self.all_packets:
+            if source_packet.historical_status != "QUEUED":
+                continue
+            # Restore persisted sender state after a process restart.
+            packet = self.packet_store.get_packet(source_packet.packet_id)
+            selected.append(packet if packet is not None else source_packet)
+        self.selected_packets = sorted(selected, key=lambda packet: packet.t_s)
         return self.selected_packets
 
     def admit_arriving_packets(self):
-        for packet in self.selected_packets:
-            if packet.packet_id in self.active_packets or packet.t_s > self.current_time:
+        for index, packet in enumerate(self.selected_packets):
+            if packet.packet_id in self.active_packets:
                 continue
-            packet.reset_for_replay()
-            packet.initialize_ttl(self.config.packet_ttl_seconds)
-            packet.decrease_ttl(max(0.0, self.current_time - packet.t_s))
+            if packet.status == "ACKNOWLEDGED" or packet.retention_expired:
+                continue
+            if packet.t_s > self.current_time:
+                continue
+
+            already_stored = self.packet_store.get_packet(packet.packet_id)
+            if already_stored is None:
+                used = self.packet_store.pending_bytes()
+                if used + packet.payload_bytes > self.config.storage_capacity_bytes:
+                    if packet.packet_id not in self._capacity_blocked_ids:
+                        self.simulation_events.append({
+                            "time": self.current_time,
+                            "event": "STORAGE_CAPACITY_BLOCKED",
+                            "packet_id": packet.packet_id,
+                            "used_bytes": used,
+                            "capacity_bytes": self.config.storage_capacity_bytes,
+                        })
+                        self._capacity_blocked_ids.add(packet.packet_id)
+                    continue
+                packet.reset_for_replay()
+                packet.initialize_ttl(self.config.packet_ttl_seconds)
+                packet.decrease_ttl(max(0.0, self.current_time - packet.t_s))
+                self.packet_store.save_packet(packet)
+            else:
+                packet = already_stored
+                self.selected_packets[index] = packet
+
             self.active_packets[packet.packet_id] = packet
             self.simulation_events.append({
                 "time": self.current_time,
@@ -88,6 +123,7 @@ class DTNSimulator:
                     "event": "RETENTION_EXPIRED",
                     "packet_id": packet.packet_id,
                 })
+            self.packet_store.save_packet(packet)
         self.current_time = new_time
 
     def _next_queued_packet(self):
@@ -154,11 +190,25 @@ class DTNSimulator:
             "packet_id": packet.packet_id,
             "attempt": attempt_number,
         })
+
+        # A completed data transmission means the destination receives the
+        # bundle even if its return ACK is lost. Persist this independently so
+        # a retry can be safely suppressed at the destination.
+        first_delivery = self.packet_store.record_delivery(
+            packet.packet_id, self.current_time + duration
+        )
+        self.simulation_events.append({
+            "time": self.current_time + duration,
+            "event": "DESTINATION_DELIVERED" if first_delivery else "DUPLICATE_SUPPRESSED",
+            "packet_id": packet.packet_id,
+        })
+
         event_time = result["ack_time"] if ack_received else result["timeout_time"]
         self.advance_time(event_time)
 
         if ack_received:
             self.transmission_manager.record_acknowledgement(packet)
+            self.packet_store.save_packet(packet)
             self.retry_not_before.pop(packet.packet_id, None)
             self.simulation_events.append({
                 "time": self.current_time,
@@ -168,6 +218,7 @@ class DTNSimulator:
             return True
 
         packet.retransmit_count += 1
+        self.packet_store.save_packet(packet)
         self.simulation_events.append({
             "time": self.current_time,
             "event": "ACK_TIMEOUT",
@@ -214,6 +265,8 @@ class DTNSimulator:
         )
 
         while self.current_time <= simulation_end:
+            # New arrivals are admitted before each scheduling decision, so a
+            # newly arrived CRITICAL packet precedes waiting lower priorities.
             self.admit_arriving_packets()
             packet = None
             if (self.contact_manager.is_contact_available(self.current_time)
@@ -225,14 +278,11 @@ class DTNSimulator:
                 if self._attempt_transmission(packet):
                     continue
 
-            all_admitted = all(
-                p.packet_id in self.active_packets for p in self.selected_packets
-            )
-            no_pending = all(
+            all_resolved = all(
                 p.status == "ACKNOWLEDGED" or p.retention_expired
-                for p in self.active_packets.values()
+                for p in self.selected_packets
             )
-            if all_admitted and no_pending:
+            if all_resolved:
                 break
 
             next_time = self._next_event_time(simulation_end)
@@ -254,6 +304,8 @@ class DTNSimulator:
             "still_queued": total - acknowledged,
             "transmission_attempts": len(self.transmission_manager.transmitted_packets),
             "simulation_end_time": self.current_time,
+            "storage_used_bytes": self.packet_store.pending_bytes(),
+            "storage_capacity_bytes": self.config.storage_capacity_bytes,
         }
 
 
@@ -266,6 +318,7 @@ def print_results(results):
     print(f"Expired packets:        {results['expired']}")
     print(f"Still queued:           {results['still_queued']}")
     print(f"Transmission attempts:  {results['transmission_attempts']}")
+    print(f"Storage used:           {results['storage_used_bytes']} bytes")
     print(f"Simulation end time:    {results['simulation_end_time']:.2f} s")
 
 
