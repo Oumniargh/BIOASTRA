@@ -36,7 +36,7 @@ def test_crew_roster_matches_frontend_contract(client):
     row = rows[0]
     assert set(row) == {
         "id", "name", "role", "status", "drift", "vitals", "updated_at",
-        "unacked_critical", "trend", "attending",
+        "unacked_critical", "trend", "attending", "baseline",
     }
     assert row["status"] in {"nominal", "advisory", "critical"}
     assert isinstance(row["drift"], (int, float))
