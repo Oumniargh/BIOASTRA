@@ -39,7 +39,7 @@ def test_missing_ack_schedules_timeout_and_keeps_packet_queued():
 
 
 def test_transmission_is_blocked_if_it_cannot_fit_contact():
-    manager = TransmissionManager(NetworkConfig(), ContactManager([(0, 1)]))
+    manager = TransmissionManager(NetworkConfig(), ContactManager([(0, 0.1)]))
     packet = create_packet()
     result = manager.transmit_packet(packet, current_time=0, ack_received=True)
     assert result["status"] == "BLOCKED"
