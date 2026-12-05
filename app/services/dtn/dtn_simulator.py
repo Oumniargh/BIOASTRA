@@ -7,11 +7,7 @@ from app.services.dtn.transmission_manager import TransmissionManager
 
 
 class DTNSimulator:
-    """Single-hop store-and-forward simulator with final-destination ACKs.
-
-    Packet status remains compatible with the cleaned dataset: QUEUED or
-    ACKNOWLEDGED. Retry and retention details are simulation metadata.
-    """
+    """Single-hop store-and-forward simulator using QUEUED/ACKNOWLEDGED only."""
 
     def __init__(
         self, csv_path, config, contact_windows, time_step=1.0,
@@ -27,10 +23,7 @@ class DTNSimulator:
         self.priority_queue = PriorityQueue()
         self.contact_manager = ContactManager(contact_windows)
         self.transmission_manager = TransmissionManager(config, self.contact_manager)
-
-        # ack_policy(packet, attempt_number) can be injected for deterministic tests.
         self.ack_policy = ack_policy or (lambda packet, attempt_number: True)
-        # Blackout integration is deliberately an interface, not a prediction model.
         self.blackout_checker = blackout_checker or (lambda current_time: False)
 
         self.current_time = 0.0
@@ -101,21 +94,16 @@ class DTNSimulator:
             self.priority_queue.add_packet(packet)
         return selected
 
-    def _next_contact_start(self):
-        for start, end in self.contact_manager.contact_windows:
-            if start > self.current_time:
-                return start
-        return None
-
     def _next_event_time(self, simulation_end):
-        candidates = [min(simulation_end, self.current_time + self.time_step)]
-        candidates.extend(
+        candidates = [
             packet.t_s for packet in self.selected_packets
             if packet.packet_id not in self.active_packets and packet.t_s > self.current_time
-        )
-        contact_start = self._next_contact_start()
-        if contact_start is not None:
-            candidates.append(contact_start)
+        ]
+        for start, end in self.contact_manager.contact_windows:
+            if start > self.current_time:
+                candidates.append(start)
+            if end > self.current_time and end != float("inf"):
+                candidates.append(end)
         candidates.extend(
             retry_time for retry_time in self.retry_not_before.values()
             if retry_time > self.current_time
@@ -123,13 +111,11 @@ class DTNSimulator:
         candidates.extend(
             self.current_time + packet.ttl_remaining
             for packet in self.active_packets.values()
-            if packet.status == "QUEUED"
-            and not packet.retention_expired
-            and packet.ttl_remaining is not None
-            and packet.ttl_remaining > 0
+            if packet.status == "QUEUED" and not packet.retention_expired
+            and packet.ttl_remaining is not None and packet.ttl_remaining > 0
         )
-        future = [value for value in candidates if value > self.current_time]
-        return min(future) if future else simulation_end
+        candidates = [value for value in candidates if self.current_time < value <= simulation_end]
+        return min(candidates) if candidates else simulation_end
 
     def _attempt_transmission(self, packet):
         attempt_number = packet.retransmit_count + 1
@@ -137,7 +123,6 @@ class DTNSimulator:
         result = self.transmission_manager.transmit_packet(
             packet, self.current_time, ack_received=ack_received
         )
-
         if result["status"] == "BLOCKED":
             self.priority_queue.add_packet(packet)
             return False
@@ -168,14 +153,12 @@ class DTNSimulator:
             "packet_id": packet.packet_id,
             "retransmit_count": packet.retransmit_count,
         })
-
-        # A retry limit starts a new retry cycle; it never changes packet status.
-        if packet.retransmit_count >= self.config.max_retransmissions:
+        if packet.retransmit_count >= max(1, self.config.max_retransmissions):
             blackout = bool(self.blackout_checker(self.current_time))
             packet.retransmit_count = 0
             self.simulation_events.append({
                 "time": self.current_time,
-                "event": "BLACKOUT_DETECTED" if blackout else "RETRY_CYCLE_RESET",
+                "event": "BLACKOUT_WAIT" if blackout else "RETRY_CYCLE_RESET",
                 "packet_id": packet.packet_id,
             })
 
@@ -197,8 +180,6 @@ class DTNSimulator:
             end for _, end in self.contact_manager.contact_windows
             if end != float("inf")
         ]
-        # A simulation horizon prevents an unreachable critical packet from
-        # making the simulator run forever. The packet itself remains QUEUED.
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             max(finite_contact_ends, default=last_arrival),
@@ -206,22 +187,22 @@ class DTNSimulator:
 
         while self.current_time <= simulation_end:
             self.admit_arriving_packets()
-
-            pending = [
-                packet for packet in self.active_packets.values()
-                if packet.status == "QUEUED" and not packet.retention_expired
-            ]
-            if not pending and all(
-                packet.packet_id in self.active_packets
-                for packet in self.selected_packets
-            ):
-                break
-
-            packet = self._next_queued_packet()
-            if packet is not None and self.contact_manager.is_contact_available(self.current_time):
+            packet = None
+            if self.contact_manager.is_contact_available(self.current_time):
+                packet = self._next_queued_packet()
+            if packet is not None:
                 if self._attempt_transmission(packet):
                     continue
-                # A packet too large for the remaining contact waits for another window.
+
+            all_admitted = all(
+                p.packet_id in self.active_packets for p in self.selected_packets
+            )
+            no_pending = all(
+                p.status == "ACKNOWLEDGED" or p.retention_expired
+                for p in self.active_packets.values()
+            )
+            if all_admitted and no_pending:
+                break
 
             next_time = self._next_event_time(simulation_end)
             if next_time <= self.current_time:
@@ -234,13 +215,12 @@ class DTNSimulator:
         total = len(self.selected_packets)
         acknowledged = sum(p.status == "ACKNOWLEDGED" for p in self.selected_packets)
         expired = sum(p.retention_expired for p in self.selected_packets)
-        queued = total - acknowledged
         return {
             "total_selected": total,
             "acknowledged": acknowledged,
             "failed": 0,
             "expired": expired,
-            "still_queued": queued,
+            "still_queued": total - acknowledged,
             "transmission_attempts": len(self.transmission_manager.transmitted_packets),
             "simulation_end_time": self.current_time,
         }
