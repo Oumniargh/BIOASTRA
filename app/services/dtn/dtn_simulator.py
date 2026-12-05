@@ -333,11 +333,20 @@ class DTNSimulator:
             (event["time"] for event in self.pending_events),
             default=self.current_time,
         )
+        max_packet_duration = max(
+            (self.transmission_manager.transmission_duration(packet)
+             for packet in self.selected_packets),
+            default=0.0,
+        )
+        pending_recovery_horizon = (
+            pending_horizon + self.config.ack_timeout_seconds
+            + (2 * self.config.latency_seconds) + max_packet_duration
+        )
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             self.current_time + self.config.packet_ttl_seconds,
             retry_horizon + self.config.packet_ttl_seconds,
-            pending_horizon,
+            pending_recovery_horizon,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
