@@ -307,6 +307,15 @@ class DTNSimulator:
             "event": "DESTINATION_DELIVERED" if first_delivery else "DUPLICATE_SUPPRESSED",
             "packet_id": packet.packet_id,
         })
+        # The destination acknowledges every received copy. A duplicate is
+        # not processed again, but its ACK is sent again so the sender can
+        # recover when an earlier ACK was lost on the return path.
+        self.simulation_events.append({
+            "time": transmission_end,
+            "event": "DESTINATION_ACK_SENT" if first_delivery else "DUPLICATE_ACK_RESENT",
+            "packet_id": packet.packet_id,
+            "attempt": attempt_number,
+        })
 
         event_type = "ACK" if ack_received else "TIMEOUT"
         event_time = result["ack_time"] if ack_received else result["timeout_time"]
