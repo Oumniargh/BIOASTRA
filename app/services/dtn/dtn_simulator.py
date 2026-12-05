@@ -133,6 +133,12 @@ class DTNSimulator:
         return min(candidates) if candidates else simulation_end
 
     def _attempt_transmission(self, packet):
+        duration = self.transmission_manager.transmission_duration(packet)
+        if not self.blackout_manager.can_transmit(
+            self.current_time, duration, self.link_context
+        ):
+            self.priority_queue.add_packet(packet)
+            return False
         attempt_number = packet.retransmit_count + 1
         ack_received = bool(self.ack_policy(packet, attempt_number))
         result = self.transmission_manager.transmit_packet(
