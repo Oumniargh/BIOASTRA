@@ -61,7 +61,7 @@ BlackoutManager combines two independent sources of communication unavailability
 
 ### A. Scheduled blackout intervals
 
-The simulator can receive configured intervals through blackout_intervals. These intervals use the simulator's own time axis (seconds), not wall-clock timestamps. A packet is not transmitted if a scheduled blackout is active or if one would begin before the packet's transmission finishes. The packet remains QUEUED and can be attempted after the blackout ends.
+The simulator can receive configured intervals through blackout_intervals. The BlackoutManager also exposes validated replace_scheduled_intervals and add_scheduled_interval methods so a mission-independent schedule can be refreshed between simulation runs. These intervals use the simulator's own time axis (seconds), not wall-clock timestamps. A packet is not transmitted if a scheduled blackout is active or if one would begin before the packet's transmission finishes. The packet remains QUEUED and can be attempted after the blackout ends.
 
 These intervals are useful for deterministic simulations and tests.
 
@@ -118,7 +118,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 3. **Storage policy uses backpressure and critical reservation.** Known pending critical packets reserve capacity ahead of lower-priority arrivals. If critical traffic alone exceeds total capacity, excess packets remain in the source backlog until capacity becomes available.
 4. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
 5. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
-6. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
+6. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, critical-priority scheduling, and blackout schedule updates, but the test suite must be run and any failures corrected before considering the changes verified.
 
 ## 8. Summary
 
