@@ -25,6 +25,12 @@ class PacketStore:
                 )
             """)
             db.execute("""
+                CREATE TABLE IF NOT EXISTS metadata (
+                    key TEXT PRIMARY KEY,
+                    value REAL NOT NULL
+                )
+            """)
+            db.execute("""
                 CREATE TABLE IF NOT EXISTS deliveries (
                     packet_id TEXT PRIMARY KEY,
                     delivered_at REAL NOT NULL
@@ -76,6 +82,21 @@ class PacketStore:
             if packet["status"] == "QUEUED" and not packet.get("retention_expired", False):
                 total += int(packet["payload_bytes"])
         return total
+
+    def get_simulation_time(self):
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT value FROM metadata WHERE key = ?", ("simulation_time",)
+            ).fetchone()
+        return float(row[0]) if row else None
+
+    def save_simulation_time(self, current_time):
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO metadata(key, value) VALUES(?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                ("simulation_time", float(current_time)),
+            )
 
     def close(self):
         """Compatibility hook; connections are short-lived and already closed."""
