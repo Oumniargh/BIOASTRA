@@ -8,22 +8,33 @@ only apply them when the caller supplies matching link context.
 class BlackoutManager:
     def __init__(self, scheduled_intervals=None, external_provider=None,
                  minimum_external_severity=1):
-        self.scheduled_intervals = sorted(
-            (float(start), float(end))
-            for start, end in (scheduled_intervals or [])
-        )
-        previous_end = None
-        for start, end in self.scheduled_intervals:
-            if start < 0 or end <= start:
-                raise ValueError("Blackout intervals must have 0 <= start < end")
-            if previous_end is not None and start < previous_end:
-                raise ValueError("Scheduled blackout intervals must not overlap")
-            previous_end = end
+        self.scheduled_intervals = []
+        self.replace_scheduled_intervals(scheduled_intervals or [])
         if minimum_external_severity < 1 or minimum_external_severity > 5:
             raise ValueError("Minimum external severity must be between 1 and 5")
         self.external_provider = external_provider
         self.minimum_external_severity = minimum_external_severity
         self.last_provider_error = None
+
+    def replace_scheduled_intervals(self, intervals):
+        """Atomically replace the mission-independent simulation blackout plan."""
+        normalized = sorted(
+            (float(start), float(end)) for start, end in intervals
+        )
+        previous_end = None
+        for start, end in normalized:
+            if start < 0 or end <= start:
+                raise ValueError("Blackout intervals must have 0 <= start < end")
+            if previous_end is not None and start < previous_end:
+                raise ValueError("Scheduled blackout intervals must not overlap")
+            previous_end = end
+        self.scheduled_intervals = normalized
+
+    def add_scheduled_interval(self, start, end):
+        """Add one interval while retaining validation and sorted ordering."""
+        self.replace_scheduled_intervals(
+            [*self.scheduled_intervals, (start, end)]
+        )
 
     def is_scheduled_blackout(self, current_time):
         return any(start <= current_time < end
