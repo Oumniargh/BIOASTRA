@@ -63,7 +63,14 @@ class DTNSimulator:
             # Restore persisted sender state after a process restart.
             packet = self.packet_store.get_packet(source_packet.packet_id)
             selected.append(packet if packet is not None else source_packet)
-        self.selected_packets = sorted(selected, key=lambda packet: packet.t_s)
+        priority_rank = {"CRITICAL": 0, "ADVISORY": 1, "ROUTINE": 2}
+        self.selected_packets = sorted(
+            selected, key=lambda packet: (packet.t_s, priority_rank[packet.priority])
+        )
+        self.retry_not_before = {
+            packet.packet_id: packet.retry_not_before
+            for packet in self.selected_packets if packet.retry_not_before > 0
+        }
         return self.selected_packets
 
     def admit_arriving_packets(self):
@@ -118,6 +125,7 @@ class DTNSimulator:
             if packet.status == "QUEUED" and packet.decrease_ttl(elapsed):
                 self.expired_packets.append(packet)
                 self.retry_not_before.pop(packet.packet_id, None)
+                packet.retry_not_before = 0.0
                 self.simulation_events.append({
                     "time": new_time,
                     "event": "RETENTION_EXPIRED",
@@ -210,6 +218,7 @@ class DTNSimulator:
             self.transmission_manager.record_acknowledgement(packet)
             self.packet_store.save_packet(packet)
             self.retry_not_before.pop(packet.packet_id, None)
+            packet.retry_not_before = 0.0
             self.simulation_events.append({
                 "time": self.current_time,
                 "event": "FINAL_ACK_RECEIVED",
@@ -240,6 +249,8 @@ class DTNSimulator:
             self.retry_not_before[packet.packet_id] = (
                 self.current_time + self.config.ack_timeout_seconds
             )
+            packet.retry_not_before = self.retry_not_before[packet.packet_id]
+            self.packet_store.save_packet(packet)
             self.priority_queue.add_packet(packet)
         return True
 
