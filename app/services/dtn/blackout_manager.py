@@ -92,3 +92,23 @@ class BlackoutManager:
             if point > current_time
         ]
         return min(boundaries) if boundaries else None
+
+    def next_retry_time(self, current_time, duration_seconds, poll_interval=1.0):
+        """Return when a deferred retry should next recheck blackout status.
+
+        Scheduled intervals are known exactly, so defer until the end of all
+        intervals that overlap the proposed transmission. External blackouts
+        have no known end time, so poll again after poll_interval.
+        """
+        candidate = float(current_time)
+        while True:
+            overlapping_ends = [
+                end for start, end in self.scheduled_intervals
+                if start < candidate + duration_seconds and end > candidate
+            ]
+            if not overlapping_ends:
+                break
+            candidate = max(overlapping_ends)
+        if candidate > current_time:
+            return candidate
+        return float(current_time) + max(float(poll_interval), 0.001)
