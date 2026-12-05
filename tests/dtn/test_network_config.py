@@ -13,7 +13,6 @@ def test_default_config():
     print("Latency:", config.latency_seconds, "seconds")
     print("ACK timeout:", config.ack_timeout_seconds, "seconds")
     print("Storage:", config.storage_capacity_bytes, "bytes")
-    print("Max retransmissions:", config.max_retransmissions)
 
     print("\nConfiguration test passed!")
 
