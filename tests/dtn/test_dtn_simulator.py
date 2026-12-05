@@ -266,3 +266,141 @@ def test_storage_reserves_room_for_later_critical_packet(tmp_path):
 
     assert result["acknowledged"] == 2
     assert attempts == ["critical-later", "routine-first"]
+
+
+
+def test_critical_arrival_waits_for_active_transmission_then_preempts_queue(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("routine-active", "ROUTINE", t_s=0),
+        packet("advisory-waiting", "ADVISORY", t_s=0),
+        packet("critical-arrives", "CRITICAL", t_s=0.1),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=6400, latency_seconds=2),
+        contact_windows=[(0, float("inf"))],
+    )
+    simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    assert [event["packet_id"] for event in attempts] == [
+        "routine-active", "critical-arrives", "advisory-waiting"
+    ]
+    assert attempts[1]["time"] >= 1.25
+
+
+def test_critical_arrival_transmits_while_previous_packet_awaits_ack(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("routine-awaiting-ack", "ROUTINE", t_s=0),
+        packet("critical-arrives", "CRITICAL", t_s=0.02),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=64000, latency_seconds=2),
+        contact_windows=[(0, float("inf"))],
+    )
+    simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    ack_events = [
+        event for event in simulator.simulation_events
+        if event["event"] == "FINAL_ACK_RECEIVED"
+    ]
+    assert attempts[1]["packet_id"] == "critical-arrives"
+    assert attempts[1]["time"] < ack_events[0]["time"]
+
+
+def test_data_transmissions_never_overlap(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("packet-a", "CRITICAL", t_s=0),
+        packet("packet-b", "ROUTINE", t_s=0),
+        packet("packet-c", "ADVISORY", t_s=0),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=6400),
+        contact_windows=[(0, float("inf"))],
+    )
+    simulator.run()
+    starts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    duration = 100 * 8 / 6400
+    for previous, following in zip(starts, starts[1:]):
+        assert following["time"] >= previous["time"] + duration
+
+
+def test_ack_can_arrive_after_another_packet_starts_transmitting(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [
+        packet("packet-a", "ROUTINE", t_s=0),
+        packet("packet-b", "CRITICAL", t_s=0),
+    ])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=64000, latency_seconds=2),
+        contact_windows=[(0, float("inf"))],
+    )
+    simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    ack_a = next(
+        event for event in simulator.simulation_events
+        if event["event"] == "FINAL_ACK_RECEIVED"
+        and event["packet_id"] == "packet-a"
+    )
+    assert attempts[1]["time"] < ack_a["time"]
+
+
+def test_retry_starts_at_timeout_without_a_second_timeout_delay(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("retry-timing", "CRITICAL")])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(data_rate_bps=64000, ack_timeout_seconds=1),
+        contact_windows=[(0, float("inf"))],
+        ack_policy=lambda packet_obj, attempt: attempt >= 2,
+    )
+    simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    timeout = next(
+        event for event in simulator.simulation_events
+        if event["event"] == "ACK_TIMEOUT"
+    )
+    assert attempts[1]["time"] == timeout["time"]
+
+
+def test_restart_restores_pending_ack_event_and_link_state(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("pending-ack-restart", "CRITICAL")])
+    config = NetworkConfig(data_rate_bps=64000, latency_seconds=2)
+    first = DTNSimulator(
+        csv_path, config, contact_windows=[(0, float("inf"))]
+    )
+    first.load_and_select_packets()
+    first.admit_arriving_packets()
+    first._attempt_transmission(first.active_packets["pending-ack-restart"])
+
+    resumed = DTNSimulator(
+        csv_path, config, contact_windows=[(0, float("inf"))]
+    )
+    result = resumed.run()
+    assert result["acknowledged"] == 1
+    assert any(
+        event["event"] == "FINAL_ACK_RECEIVED"
+        and event["packet_id"] == "pending-ack-restart"
+        for event in resumed.simulation_events
+    )
