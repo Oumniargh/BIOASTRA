@@ -100,7 +100,8 @@ The destination delivery registry is persisted separately from sender ACK state.
 
 | Component | Responsibility |
 |---|---|
-| packet.py | Packet data, the two allowed statuses, priority validation, TTL/retention, and retry scheduling metadata. |\n| packet_store.py | SQLite persistence for queued packet state and an idempotent destination-delivery registry. |
+| packet.py | Packet data, the two allowed statuses, priority validation, TTL/retention, and retry scheduling metadata. |
+| packet_store.py | SQLite persistence for queued packet state and an idempotent destination-delivery registry. |
 | packet_loader.py | Reads and validates cleaned CSV packet records. |
 | priority_queue.py | Orders queued packets by priority and FIFO order. |
 | network_config.py | Holds data rate, latency, TTL, ACK timeout, retry, and optional NOAA settings. |
