@@ -243,18 +243,9 @@ class DTNSimulator:
                 "packet_id": packet.packet_id,
                 "retransmit_count": packet.retransmit_count,
             })
-            if packet.retransmit_count >= max(1, self.config.max_retransmissions):
-                blackout = self.blackout_manager.is_blackout(
-                    event["time"], self.link_context
-                )
-                packet.retransmit_count = 0
-                self.simulation_events.append({
-                    "time": event["time"],
-                    "event": "BLACKOUT_WAIT" if blackout else "RETRY_CYCLE_RESET",
-                    "packet_id": packet.packet_id,
-                })
-            # The timeout itself makes the packet eligible. Do not add a
-            # second ACK-timeout interval after the timeout has already elapsed.
+            # Every timeout makes this packet eligible for another attempt.
+            # TTL, not an attempt limit, determines whether a non-critical
+            # packet remains eligible. Critical packets have no automatic TTL.
             if not packet.retention_expired:
                 self.retry_not_before.pop(packet.packet_id, None)
                 packet.retry_not_before = 0.0
@@ -265,10 +256,29 @@ class DTNSimulator:
 
     def _attempt_transmission(self, packet):
         duration = self.transmission_manager.transmission_duration(packet)
-        if not self.blackout_manager.can_transmit(
+
+        # Blackout status is deliberately checked for retransmissions only.
+        # The first transmission is not gated by a per-packet blackout check.
+        if packet.retransmit_count > 0 and not self.blackout_manager.can_transmit(
             self.current_time, duration, self.link_context
         ):
+            retry_time = self.blackout_manager.next_retry_time(
+                self.current_time,
+                duration,
+                poll_interval=max(
+                    self.time_step, float(self.config.noaa_cache_seconds or 0)
+                ),
+            )
+            self.retry_not_before[packet.packet_id] = retry_time
+            packet.retry_not_before = retry_time
             self.priority_queue.add_packet(packet)
+            self.simulation_events.append({
+                "time": self.current_time,
+                "event": "BLACKOUT_RETRY_DEFERRED",
+                "packet_id": packet.packet_id,
+                "retry_at": retry_time,
+            })
+            self.packet_store.save_packet(packet)
             return False
 
         attempt_number = packet.retransmit_count + 1
@@ -296,6 +306,15 @@ class DTNSimulator:
             "time": transmission_end,
             "event": "DESTINATION_DELIVERED" if first_delivery else "DUPLICATE_SUPPRESSED",
             "packet_id": packet.packet_id,
+        })
+        # The destination acknowledges every received copy. A duplicate is
+        # not processed again, but its ACK is sent again so the sender can
+        # recover when an earlier ACK was lost on the return path.
+        self.simulation_events.append({
+            "time": transmission_end,
+            "event": "DESTINATION_ACK_SENT" if first_delivery else "DUPLICATE_ACK_RESENT",
+            "packet_id": packet.packet_id,
+            "attempt": attempt_number,
         })
 
         event_type = "ACK" if ack_received else "TIMEOUT"
@@ -343,11 +362,18 @@ class DTNSimulator:
             + self.config.ack_timeout_seconds
             + (2 * self.config.latency_seconds) + max_packet_duration
         )
+        blackout_recovery_horizon = (
+            max(finite_blackout_ends, default=last_arrival)
+            + self.config.ack_timeout_seconds
+            + (2 * self.config.latency_seconds)
+            + max_packet_duration
+        )
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             self.current_time + self.config.packet_ttl_seconds,
             retry_horizon + self.config.packet_ttl_seconds,
             pending_recovery_horizon,
+            blackout_recovery_horizon,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
@@ -359,10 +385,7 @@ class DTNSimulator:
             packet = None
             link_is_free = self.current_time >= self.link_busy_until
             if (link_is_free
-                    and self.contact_manager.is_contact_available(self.current_time)
-                    and not self.blackout_manager.is_blackout(
-                        self.current_time, self.link_context
-                    )):
+                    and self.contact_manager.is_contact_available(self.current_time)):
                 packet = self._next_queued_packet()
             if packet is not None:
                 if self._attempt_transmission(packet):

@@ -52,7 +52,7 @@ A critical packet therefore remains pending through long contact gaps and blacko
 
 ContactManager receives communication contact windows as intervals on the simulation clock, expressed in seconds. A contact is available from its start time up to, but not including, its end time.
 
-Before attempting transmission, the simulator checks that the current time is inside a contact window, the complete packet transmission can finish before that contact closes, and the blackout manager does not block the link during the transmission interval.
+Before attempting transmission, the simulator checks that the current time is inside a contact window and that the complete packet transmission can finish before that contact closes. Blackout checks are applied to retransmissions, not to the initial transmission.
 
 If no suitable contact exists, the packet stays queued and the simulator advances to the next relevant event, such as a packet arrival, contact boundary, retry time, TTL expiry, or scheduled blackout boundary.
 
@@ -62,7 +62,7 @@ BlackoutManager combines two independent sources of communication unavailability
 
 ### A. Scheduled blackout intervals
 
-The simulator can receive configured intervals through blackout_intervals. The BlackoutManager also exposes validated replace_scheduled_intervals and add_scheduled_interval methods so a mission-independent schedule can be refreshed between simulation runs. These intervals use the simulator's own time axis (seconds), not wall-clock timestamps. A packet is not transmitted if a scheduled blackout is active or if one would begin before the packet's transmission finishes. The packet remains QUEUED and can be attempted after the blackout ends.
+The simulator can receive configured intervals through blackout_intervals. The BlackoutManager also exposes validated replace_scheduled_intervals and add_scheduled_interval methods so a mission-independent schedule can be refreshed between simulation runs. These intervals use the simulator's own time axis (seconds), not wall-clock timestamps. A scheduled blackout is checked whenever a packet is being resent after an ACK timeout. If the blackout is active, or begins before the resend can finish, that resend is deferred until the scheduled blackout interval ends. The initial transmission is not gated by this blackout check.
 
 These intervals are useful for deterministic simulations and tests.
 
@@ -95,11 +95,13 @@ The simulator schedules ACK and timeout events independently from data-link occu
 
 The simulator's ack_policy is injectable for testing. If no policy is supplied, it currently defaults to successful ACKs. Tests or future simulation scenarios can provide a policy that returns no ACK for selected attempts.
 
-When an ACK is received, the packet becomes ACKNOWLEDGED. When an ACK times out, retry metadata is updated and the packet is put back into the priority queue. The timeout itself makes the packet eligible for retry; the simulator does not wait for a second ACK-timeout interval. The configured retry threshold starts a new retry cycle; it does not change packet status to FAILED.
+When an ACK is received, the packet becomes ACKNOWLEDGED. When an ACK times out, the retransmission counter is incremented and the packet becomes eligible for another attempt. There is no maximum retransmission count: TTL controls eligibility. CRITICAL packets have no automatic TTL and can continue retrying until acknowledged; ADVISORY and ROUTINE packets stop being eligible when their TTL expires. The timeout itself makes the packet eligible for retry; the simulator does not wait for a second ACK-timeout interval.
+
+Before each resend, the simulator rechecks blackout status. If a scheduled blackout blocks the resend, it waits until the end of the overlapping blackout interval. If an applicable live NOAA blackout is active and its end is unknown, the simulator schedules another check after the configured NOAA cache interval (or the simulation time step when the cache interval is zero).
 
 Pending ACK/timeout events and the data-link busy-until time are persisted in SQLite. A restarted simulator restores these events so an in-flight packet is not retransmitted prematurely and a pending ACK can still complete.
 
-The destination delivery registry is persisted separately from sender ACK state. If a packet reaches the destination but its ACK is lost, a retry is recognized by packet ID and suppressed at the destination rather than processed a second time; the destination can still acknowledge the retry. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
+The destination delivery registry is persisted separately from sender ACK state. When a packet arrives for the first time, the destination records and processes it once, then sends an ACK. If that ACK is lost, the sender retries. The destination recognizes the retry by packet ID, suppresses duplicate processing, and explicitly resends the ACK (DUPLICATE_ACK_RESENT). The ACK policy controls whether the ACK reaches the sender; it does not prevent the destination from sending the ACK. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
 
 ## 6. Main components
 
@@ -109,7 +111,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 | packet_store.py | SQLite persistence for queued packet state, pending ACK/timeout scheduler state, and an idempotent destination-delivery registry. |
 | packet_loader.py | Reads and validates cleaned CSV packet records. |
 | priority_queue.py | Orders queued packets by priority and FIFO order. |
-| network_config.py | Holds data rate, latency, TTL, ACK timeout, retry, and optional NOAA settings. |
+| network_config.py | Holds data rate, latency, TTL, ACK timeout, and optional NOAA settings. |
 | contact_manager.py | Determines whether a scheduled communication contact is available and long enough. |
 | transmission_manager.py | Calculates transmission and ACK/timeout timing. |
 | blackout_manager.py | Combines configured blackout intervals with applicable external blackout events. |
