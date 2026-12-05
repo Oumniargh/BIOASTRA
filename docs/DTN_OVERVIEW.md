@@ -45,7 +45,7 @@ The configured packet TTL is used as the retention lifetime for non-critical pac
 - **ADVISORY** and **ROUTINE:** the configured TTL decreases while the packet remains queued.
 - When a non-critical packet's retention lifetime reaches zero, it is counted as expired for simulation results, while its dataset status remains QUEUED.
 
-A critical packet therefore remains pending through long contact gaps and blackouts. The configured storage-capacity limit is enforced when packets are admitted to the onboard queue. When capacity is full, later arrivals are deferred rather than silently discarded; the simulator emits a `STORAGE_CAPACITY_BLOCKED` event and retries admission when capacity is released.
+A critical packet therefore remains pending through long contact gaps and blackouts. The configured storage-capacity limit is enforced when packets are admitted to the onboard queue. Capacity is reserved for known pending critical arrivals before lower-priority packets are admitted. When capacity is full, lower-priority arrivals are deferred rather than silently discarded; the simulator emits a `STORAGE_CAPACITY_BLOCKED` event and retries admission when capacity is released.
 
 ## 3. Contact-aware forwarding
 
@@ -115,7 +115,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 1. **No durable packet store yet.** The queue and active packet state are in memory and are not recovered after a restart.
 2. **Single-hop only.** There is no next-hop selection, routing, or forwarding across multiple DTN nodes.
 3. **Simplified ACK model.** ACK success is simulated through an injected policy; the default policy always succeeds. No real receiver or end-to-end network ACK is connected.
-4. **Storage policy uses backpressure.** Packets that do not fit are deferred rather than discarded. The simulator does not yet evict lower-priority packets or reserve a dedicated portion of storage for critical traffic.
+4. **Storage policy uses backpressure and critical reservation.** Known pending critical packets reserve capacity ahead of lower-priority arrivals. If critical traffic alone exceeds total capacity, excess packets remain in the source backlog until capacity becomes available.
 5. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
 6. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
 7. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
