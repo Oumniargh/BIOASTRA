@@ -339,7 +339,8 @@ class DTNSimulator:
             default=0.0,
         )
         pending_recovery_horizon = (
-            pending_horizon + self.config.ack_timeout_seconds
+            max(pending_horizon, last_arrival)
+            + self.config.ack_timeout_seconds
             + (2 * self.config.latency_seconds) + max_packet_duration
         )
         simulation_end = max(
