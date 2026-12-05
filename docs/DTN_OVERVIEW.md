@@ -32,11 +32,11 @@ The packet status vocabulary is deliberately limited to the two values in the cl
 
 Temporary activity such as a transmission attempt or ACK timeout is recorded as simulation events and metadata; it does not create extra packet statuses.
 
-**Important:** the active packet collection and priority queue are currently in memory. The cleaned CSV is the input source, but queue changes are not persisted to a database and in-flight state is not recovered after a process restart. This is not yet durable store-and-forward storage.
+Packet state is now persisted in a local SQLite database (by default, beside the input CSV as `<csv-name>.dtn.sqlite3`). Queued status, TTL/retention metadata, retransmission count, and retry-not-before time survive process restarts. Packets that cannot be admitted because the configured storage limit is full remain in the source backlog and are reconsidered as capacity becomes available. The SQLite path can be overridden with `storage_path`, or a store implementation can be injected with `packet_store`.
 
 ### Priority scheduling
 
-PriorityQueue schedules packets in this order: **CRITICAL**, then **ADVISORY**, then **ROUTINE**. Packets with the same priority follow FIFO (first in, first out) order.
+PriorityQueue schedules packets in this order: **CRITICAL**, then **ADVISORY**, then **ROUTINE**. Packets with the same priority follow FIFO (first in, first out) order. Simultaneous arrivals are admitted in priority order. A newly arrived critical packet is considered before waiting advisory and routine packets at the next scheduling decision; an already-started packet transmission is not interrupted mid-packet.
 
 ### Retention / TTL
 
@@ -45,7 +45,7 @@ The configured packet TTL is used as the retention lifetime for non-critical pac
 - **ADVISORY** and **ROUTINE:** the configured TTL decreases while the packet remains queued.
 - When a non-critical packet's retention lifetime reaches zero, it is counted as expired for simulation results, while its dataset status remains QUEUED.
 
-A critical packet therefore remains pending through long contact gaps and blackouts. The configured storage-capacity limit is not yet enforced.
+A critical packet therefore remains pending through long contact gaps and blackouts. The configured storage-capacity limit is enforced when packets are admitted to the onboard queue. When capacity is full, later arrivals are deferred rather than silently discarded; the simulator emits a `STORAGE_CAPACITY_BLOCKED` event and retries admission when capacity is released.
 
 ## 3. Contact-aware forwarding
 
@@ -94,13 +94,13 @@ The simulator's ack_policy is injectable for testing. If no policy is supplied, 
 
 When an ACK is received, the packet becomes ACKNOWLEDGED. When an ACK times out, retry metadata is updated and the packet is put back into the priority queue after a delay. The configured retry threshold starts a new retry cycle; it does not change packet status to FAILED.
 
-This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
+The destination delivery registry is persisted separately from sender ACK state. If a packet reaches the destination but its ACK is lost, a retry is recognized by packet ID and suppressed at the destination rather than processed a second time; the destination can still acknowledge the retry. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
 
 ## 6. Main components
 
 | Component | Responsibility |
 |---|---|
-| packet.py | Packet data, the two allowed statuses, priority validation, and TTL/retention metadata. |
+| packet.py | Packet data, the two allowed statuses, priority validation, TTL/retention, and retry scheduling metadata. |\n| packet_store.py | SQLite persistence for queued packet state and an idempotent destination-delivery registry. |
 | packet_loader.py | Reads and validates cleaned CSV packet records. |
 | priority_queue.py | Orders queued packets by priority and FIFO order. |
 | network_config.py | Holds data rate, latency, TTL, ACK timeout, retry, and optional NOAA settings. |
@@ -118,7 +118,7 @@ This is a simplified final-destination ACK model. It does not implement custody 
 4. **Storage capacity is configured but not enforced.** The simulator does not yet reject, defer, or evict packets when storage is full.
 5. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
 6. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
-7. **Tests need execution.** Regression tests have been added, but the test suite must be run and any failures corrected before considering the changes verified.
+7. **Tests need execution.** Regression tests now cover durable state, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
 
 ## 8. Summary
 
@@ -126,4 +126,4 @@ BIOASTRA's DTN simulator models how queued packets wait for communication opport
 
 The design preserves the cleaned dataset's QUEUED and ACKNOWLEDGED statuses. Critical packets do not automatically expire. Scheduled outages can be simulated directly, while optional NOAA observations can represent relevant solar radio-blackout conditions.
 
-The next major step toward a more complete DTN system is durable packet storage, followed by tests and, if required by the project, multi-hop routing. The current code should be described as a single-hop DTN simulator, not a complete production DTN implementation.
+The next major steps toward a more complete DTN system are connecting the simulated destination and ACK model to a real receiver, deciding whether critical traffic needs reserved storage, running the regression suite, and adding multi-hop routing if required by the project. The current code should be described as a single-hop DTN simulator, not a complete production DTN implementation.
