@@ -101,7 +101,7 @@ Before each resend, the simulator rechecks blackout status. If a scheduled black
 
 Pending ACK/timeout events and the data-link busy-until time are persisted in SQLite. A restarted simulator restores these events so an in-flight packet is not retransmitted prematurely and a pending ACK can still complete.
 
-The destination delivery registry is persisted separately from sender ACK state. If a packet reaches the destination but its ACK is lost, a retry is recognized by packet ID and suppressed at the destination rather than processed a second time; the destination can still acknowledge the retry. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
+The destination delivery registry is persisted separately from sender ACK state. When a packet arrives for the first time, the destination records and processes it once, then sends an ACK. If that ACK is lost, the sender retries. The destination recognizes the retry by packet ID, suppresses duplicate processing, and explicitly resends the ACK (DUPLICATE_ACK_RESENT). The ACK policy controls whether the ACK reaches the sender; it does not prevent the destination from sending the ACK. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
 
 ## 6. Main components
 
