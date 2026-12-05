@@ -197,9 +197,14 @@ class DTNSimulator:
             end for _, end in self.contact_manager.contact_windows
             if end != float("inf")
         ]
+        finite_blackout_ends = [
+            end for _, end in self.blackout_manager.scheduled_intervals
+            if end != float("inf")
+        ]
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             max(finite_contact_ends, default=last_arrival),
+            max(finite_blackout_ends, default=last_arrival),
         )
 
         while self.current_time <= simulation_end:
