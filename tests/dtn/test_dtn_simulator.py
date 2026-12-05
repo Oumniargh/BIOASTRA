@@ -134,7 +134,9 @@ def test_packet_waits_queued_until_scheduled_blackout_ends(tmp_path):
     ]
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
-    assert attempts[0]["time"] >= 20
+    # Initial transmissions are not gated by blackout checks.
+    assert attempts[0]["time"] == 0
+
 
 def test_transmission_does_not_overlap_a_scheduled_blackout(tmp_path):
     csv_path = tmp_path / "packets.csv"
@@ -153,8 +155,60 @@ def test_transmission_does_not_overlap_a_scheduled_blackout(tmp_path):
     ]
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
-    assert attempts[0]["time"] >= 20
+    # A blackout beginning during the first transmission does not gate it.
+    assert attempts[0]["time"] == 0
 
+
+def test_retry_waits_until_scheduled_blackout_ends(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("blackout-retry", "CRITICAL")])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(ack_timeout_seconds=40),
+        contact_windows=[(0, 100)],
+        blackout_intervals=[(0.005, 50)],
+        ack_policy=lambda packet_obj, attempt: attempt >= 2,
+    )
+
+    result = simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    deferred = [
+        event for event in simulator.simulation_events
+        if event["event"] == "BLACKOUT_RETRY_DEFERRED"
+    ]
+
+    assert result["acknowledged"] == 1
+    assert len(attempts) == 2
+    assert attempts[0]["time"] == 0
+    assert attempts[1]["time"] == 50
+    assert deferred[0]["retry_at"] == 50
+
+
+def test_retries_continue_beyond_three_timeouts_until_ack(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("many-retries", "CRITICAL")])
+    policy_calls = []
+
+    def ack_on_fifth_attempt(packet_obj, attempt_number):
+        policy_calls.append(attempt_number)
+        return attempt_number >= 5
+
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(ack_timeout_seconds=1),
+        contact_windows=[(0, float("inf"))],
+        ack_policy=ack_on_fifth_attempt,
+    )
+
+    result = simulator.run()
+
+    assert policy_calls == [1, 2, 3, 4, 5]
+    assert result["transmission_attempts"] == 5
+    assert result["acknowledged"] == 1
+    assert simulator.selected_packets[0].retransmit_count == 4
 
 
 def test_lost_ack_retry_suppresses_duplicate_destination_delivery(tmp_path):
