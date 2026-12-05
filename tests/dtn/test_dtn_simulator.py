@@ -56,6 +56,27 @@ def test_noncritical_packet_expires_while_waiting_for_contact(tmp_path):
     assert routine.retention_expired is True
 
 
+def test_noncritical_retry_stops_when_ttl_expires(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    write_packets(csv_path, [packet("ttl-retry", "ROUTINE")])
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(packet_ttl_seconds=1.1, ack_timeout_seconds=1),
+        contact_windows=[(0, float("inf"))],
+        ack_policy=lambda packet_obj, attempt: False,
+    )
+
+    result = simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+
+    assert len(attempts) == 2
+    assert result["expired"] == 1
+    assert simulator.selected_packets[0].retention_expired is True
+
+
 def test_priority_queue_sends_critical_before_routine(tmp_path):
     csv_path = tmp_path / "packets.csv"
     write_packets(csv_path, [
@@ -138,7 +159,7 @@ def test_packet_waits_queued_until_scheduled_blackout_ends(tmp_path):
     assert attempts[0]["time"] == 0
 
 
-def test_transmission_does_not_overlap_a_scheduled_blackout(tmp_path):
+def test_initial_transmission_is_not_blocked_by_scheduled_blackout(tmp_path):
     csv_path = tmp_path / "packets.csv"
     pd.DataFrame([packet("overlap-1", "CRITICAL")]).to_csv(csv_path, index=False)
     simulator = DTNSimulator(
