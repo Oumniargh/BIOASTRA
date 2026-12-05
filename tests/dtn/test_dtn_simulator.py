@@ -279,7 +279,7 @@ def test_critical_arrival_waits_for_active_transmission_then_preempts_queue(tmp_
     ])
     simulator = DTNSimulator(
         csv_path,
-        NetworkConfig(data_rate_bps=6400, latency_seconds=2),
+        NetworkConfig(data_rate_bps=640, latency_seconds=2),
         contact_windows=[(0, float("inf"))],
     )
     simulator.run()
