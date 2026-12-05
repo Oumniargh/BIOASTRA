@@ -1,6 +1,7 @@
 """SQLite-backed packet state and destination deduplication for the DTN simulator."""
 import json
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 
@@ -17,7 +18,7 @@ class PacketStore:
     def __init__(self, path):
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        with self._db() as db:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS packets (
                     packet_id TEXT PRIMARY KEY,
@@ -37,8 +38,17 @@ class PacketStore:
                 )
             """)
 
-    def _connect(self):
-        return sqlite3.connect(self.path)
+    @contextmanager
+    def _db(self):
+        db = sqlite3.connect(self.path)
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     def save_packet(self, packet):
         payload = json.dumps(asdict(packet))
