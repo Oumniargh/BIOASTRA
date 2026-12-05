@@ -113,13 +113,12 @@ The destination delivery registry is persisted separately from sender ACK state.
 
 ## 7. Current limitations and next engineering steps
 
-1. **No durable packet store yet.** The queue and active packet state are in memory and are not recovered after a restart.
-2. **Single-hop only.** There is no next-hop selection, routing, or forwarding across multiple DTN nodes.
-3. **Simplified ACK model.** ACK success is simulated through an injected policy; the default policy always succeeds. No real receiver or end-to-end network ACK is connected.
-4. **Storage policy uses backpressure and critical reservation.** Known pending critical packets reserve capacity ahead of lower-priority arrivals. If critical traffic alone exceeds total capacity, excess packets remain in the source backlog until capacity becomes available.
-5. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
-6. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
-7. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
+1. **Single-hop only.** There is no next-hop selection, routing, or forwarding across multiple DTN nodes.
+2. **Simplified ACK model.** ACK success is simulated through an injected policy; the default policy always succeeds. No real receiver or end-to-end network ACK is connected.
+3. **Storage policy uses backpressure and critical reservation.** Known pending critical packets reserve capacity ahead of lower-priority arrivals. If critical traffic alone exceeds total capacity, excess packets remain in the source backlog until capacity becomes available.
+4. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
+5. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
+6. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, and critical-priority scheduling, but the test suite must be run and any failures corrected before considering the changes verified.
 
 ## 8. Summary
 
