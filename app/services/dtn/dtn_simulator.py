@@ -353,11 +353,18 @@ class DTNSimulator:
             + self.config.ack_timeout_seconds
             + (2 * self.config.latency_seconds) + max_packet_duration
         )
+        blackout_recovery_horizon = (
+            max(finite_blackout_ends, default=last_arrival)
+            + self.config.ack_timeout_seconds
+            + (2 * self.config.latency_seconds)
+            + max_packet_duration
+        )
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             self.current_time + self.config.packet_ttl_seconds,
             retry_horizon + self.config.packet_ttl_seconds,
             pending_recovery_horizon,
+            blackout_recovery_horizon,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
