@@ -216,9 +216,9 @@ class DTNSimulator:
 
         if ack_received:
             self.transmission_manager.record_acknowledgement(packet)
-            self.packet_store.save_packet(packet)
             self.retry_not_before.pop(packet.packet_id, None)
             packet.retry_not_before = 0.0
+            self.packet_store.save_packet(packet)
             self.simulation_events.append({
                 "time": self.current_time,
                 "event": "FINAL_ACK_RECEIVED",
