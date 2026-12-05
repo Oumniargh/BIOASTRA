@@ -61,6 +61,18 @@ class BlackoutManager:
                 return True
         return False
 
+    def can_transmit(self, current_time, duration_seconds, link_context=None):
+        if duration_seconds < 0:
+            raise ValueError("Transmission duration cannot be negative")
+        end_time = current_time + duration_seconds
+        if self.is_blackout(current_time, link_context):
+            return False
+        # A scheduled outage beginning during transmission also blocks it.
+        return not any(
+            start < end_time and end > current_time
+            for start, end in self.scheduled_intervals
+        )
+
     def next_scheduled_change_after(self, current_time):
         boundaries = [
             point
