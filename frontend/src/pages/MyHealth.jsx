@@ -1,38 +1,25 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as api from "../lib/api.js";
 import { useAuth } from "../lib/auth.jsx";
-import { PLAIN, VITALS, rangeState } from "../lib/format.js";
+import { PLAIN, nice } from "../lib/format.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { usePolling } from "../hooks/usePolling.js";
 import { ErrorState, Spinner, StatusBadge } from "../components/ui.jsx";
-import { AutomaticRecommendations } from "../components/Recommend.jsx";
-import { TaskCard } from "../components/TaskCard.jsx";
+import Numbers from "../components/Numbers.jsx";
 
 const SYMPTOMS = ["Headache", "Nausea", "Dizzy", "Poor sleep", "Muscle pain", "Short of breath"];
-const WORD = { low: "Lower than usual", ok: "Usual", high: "Higher than usual" };
 
 export default function MyHealth() {
-  const { user } = useAuth(), loc = useLocation(), id = user.astronaut_id;
+  const { user } = useAuth(), nav = useNavigate(), loc = useLocation(), id = user.astronaut_id;
   const a = useAsync(() => api.getAstronaut(id), [id]);
   const t = usePolling(() => api.getTasks(id), 8000, [id]);
-  const recommendations = usePolling(() => api.getCountermeasures(id), 8000, [id]);
   const [feel, setFeel] = useState(""), [sym, setSym] = useState([]), [note, setNote] = useState(""), [sent, setSent] = useState(false);
-  const [taskActionError, setTaskActionError] = useState(""), [busyTask, setBusyTask] = useState("");
   if (a.loading && !a.data) return <Spinner />;
   if (a.error && !a.data) return <ErrorState message={a.error} onRetry={a.reload} />;
-  const d = a.data, [word, line] = PLAIN[d.status], tasks = t.data || [];
-  const automaticTasks = tasks.filter((task) => task.is_recommendation), assignedTasks = tasks.filter((task) => !task.is_recommendation);
-  const automaticOpen = automaticTasks.filter((task) => task.status === "open"), assignedOpen = assignedTasks.filter((task) => task.status === "open");
-  const blockedRecommendations = recommendations.data?.filter((item) => !item.available);
+  const d = a.data, [word, line] = PLAIN[d.status], tasks = t.data || [], open = tasks.filter((x) => x.status === "open");
   const toggle = (s) => setSym(sym.includes(s) ? sym.filter((x) => x !== s) : [...sym, s]);
   const send = async (e) => { e.preventDefault(); await api.submitCheckin(id, { feeling: feel, symptoms: sym, note }); setSent(true); };
-  const markNotDone = async (taskId) => {
-    setTaskActionError(""); setBusyTask(taskId);
-    try { await api.markTaskNotDone(taskId); await Promise.all([t.reload(), recommendations.reload()]); }
-    catch (error) { setTaskActionError(error.message); }
-    finally { setBusyTask(""); }
-  };
   return (
     <section className="me">
       {loc.state?.notice && <p className="notice" role="status">{loc.state.notice}</p>}
@@ -43,24 +30,18 @@ export default function MyHealth() {
         {d.drivers.length > 0 && <ul>{d.drivers.map((x) => <li key={x.name}>{x.name} is {x.delta_pct < 0 ? "lower" : "higher"} than your usual ({Math.abs(x.delta_pct)}%).</li>)}</ul>}
       </div>
 
-      <AutomaticRecommendations items={blockedRecommendations} loading={recommendations.loading} error={recommendations.error} />
-
-      <section aria-labelledby="automatic-tasks-heading">
-        <h3 id="automatic-tasks-heading">Recommendations from your readings ({automaticOpen.length} to respond)</h3>
-        <p className="muted">Available suggestions appear here as tasks. Mark each Done or Not done; when done, log what you actually used so ship stock stays accurate.</p>
-        {automaticTasks.length === 0 ? <p className="muted">No active app-generated recommendations for your current readings.</p> :
-          automaticTasks.map((task) => <TaskCard key={task.id} task={task} onNotDone={markNotDone} busy={busyTask === task.id} />)}
-      </section>
-
-      {taskActionError && <p className="errText" role="alert">{taskActionError}</p>}
-      <h3>Your tasks ({assignedOpen.length} to do)</h3>
-      {assignedTasks.length === 0 && <p className="muted">Nothing else to do right now. Check back later.</p>}
-      {assignedTasks.map((task) => <TaskCard key={task.id} task={task} onNotDone={markNotDone} busy={busyTask === task.id} />)}
+      <h3>Your tasks ({open.length} to do)</h3>
+      {tasks.length === 0 && <p className="muted">Nothing to do right now. Check back later.</p>}
+      {tasks.map((x) => (
+        <div key={x.id} className={`panel task ${x.status}`}>
+          <div className="row"><b>{x.label}</b>{x.status === "done" ? <span className="muted">Done</span> : <button className="primary" onClick={() => nav(`/supplies/log?task=${x.id}`)}>Done</button>}</div>
+          <p>{x.how}</p>
+          {x.note && <p><b>Note from {x.assigned_by}:</b> {x.note}</p>}
+          <p className="muted small">{x.supplies.length ? `Usually uses: ${x.supplies.map((s) => `${s.needed} ${nice(s.item)}`).join(", ")}.` : "Uses no supplies."} Sent by {x.assigned_by}.</p>
+        </div>))}
 
       <h3>Your numbers</h3>
-      <table className="grid-table"><thead><tr><th>Measure</th><th>Now</th><th>Your usual range</th><th>How it looks</th></tr></thead>
-        <tbody>{VITALS.map(([k, l, u]) => { const s = rangeState(d.vitals[k], d.baseline[k]);
-          return <tr key={k} className={s === "ok" ? "" : "flag"}><td data-l="Measure">{l}</td><td data-l="Now">{d.vitals[k]} {u}</td><td data-l="Usual range">{d.baseline[k][0]} to {d.baseline[k][1]}</td><td data-l="How it looks">{s === "ok" ? "" : s === "high" ? "▲ " : "▼ "}{WORD[s]}</td></tr>; })}</tbody></table>
+      <Numbers vitals={d.vitals} baseline={d.baseline} series={d.series} />
 
       <h3>Daily check-in</h3>
       {sent ? <p className="notice" role="status">Sent to the medical team. Thank you.</p> :
