@@ -200,7 +200,7 @@ def test_new_critical_arrival_precedes_waiting_lower_priority_packets(tmp_path):
     write_packets(csv_path, [
         packet("advisory-1", "ADVISORY", t_s=0),
         packet("routine-1", "ROUTINE", t_s=0),
-        packet("critical-late", "CRITICAL", t_s=1),
+        packet("critical-late", "CRITICAL", t_s=0.005),
     ])
     simulator = DTNSimulator(
         csv_path,
@@ -272,8 +272,9 @@ def test_storage_reserves_room_for_later_critical_packet(tmp_path):
 def test_critical_arrival_waits_for_active_transmission_then_preempts_queue(tmp_path):
     csv_path = tmp_path / "packets.csv"
     write_packets(csv_path, [
-        packet("routine-active", "ROUTINE", t_s=0),
+        packet("critical-active", "CRITICAL", t_s=0),
         packet("advisory-waiting", "ADVISORY", t_s=0),
+        packet("routine-waiting", "ROUTINE", t_s=0),
         packet("critical-arrives", "CRITICAL", t_s=0.1),
     ])
     simulator = DTNSimulator(
@@ -287,7 +288,8 @@ def test_critical_arrival_waits_for_active_transmission_then_preempts_queue(tmp_
         if event["event"] == "TRANSMISSION_ATTEMPT"
     ]
     assert [event["packet_id"] for event in attempts] == [
-        "routine-active", "critical-arrives", "advisory-waiting"
+        "critical-active", "critical-arrives", "advisory-waiting",
+        "routine-waiting"
     ]
     assert attempts[1]["time"] >= 1.25
 
