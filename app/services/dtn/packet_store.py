@@ -52,7 +52,7 @@ class PacketStore:
 
     def save_packet(self, packet):
         payload = json.dumps(asdict(packet))
-        with self._connect() as db:
+        with self._db() as db:
             db.execute(
                 "INSERT INTO packets(packet_id, packet_json) VALUES(?, ?) "
                 "ON CONFLICT(packet_id) DO UPDATE SET packet_json=excluded.packet_json",
@@ -60,7 +60,7 @@ class PacketStore:
             )
 
     def get_packet(self, packet_id):
-        with self._connect() as db:
+        with self._db() as db:
             row = db.execute(
                 "SELECT packet_json FROM packets WHERE packet_id = ?",
                 (packet_id,),
@@ -69,7 +69,7 @@ class PacketStore:
 
     def record_delivery(self, packet_id, delivered_at):
         """Return True only for the first delivery of this packet ID."""
-        with self._connect() as db:
+        with self._db() as db:
             cursor = db.execute(
                 "INSERT OR IGNORE INTO deliveries(packet_id, delivered_at) VALUES(?, ?)",
                 (packet_id, float(delivered_at)),
@@ -77,14 +77,14 @@ class PacketStore:
             return cursor.rowcount == 1
 
     def was_delivered(self, packet_id):
-        with self._connect() as db:
+        with self._db() as db:
             row = db.execute(
                 "SELECT 1 FROM deliveries WHERE packet_id = ?", (packet_id,)
             ).fetchone()
         return row is not None
 
     def pending_bytes(self):
-        with self._connect() as db:
+        with self._db() as db:
             rows = db.execute("SELECT packet_json FROM packets").fetchall()
         total = 0
         for (payload,) in rows:
@@ -94,14 +94,14 @@ class PacketStore:
         return total
 
     def get_simulation_time(self):
-        with self._connect() as db:
+        with self._db() as db:
             row = db.execute(
                 "SELECT value FROM metadata WHERE key = ?", ("simulation_time",)
             ).fetchone()
         return float(row[0]) if row else None
 
     def save_simulation_time(self, current_time):
-        with self._connect() as db:
+        with self._db() as db:
             db.execute(
                 "INSERT INTO metadata(key, value) VALUES(?, ?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
