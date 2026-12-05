@@ -49,3 +49,17 @@ def test_provider_failure_does_not_create_a_false_blackout():
 def test_invalid_intervals_are_rejected():
     with pytest.raises(ValueError):
         BlackoutManager([(10, 10)])
+
+
+def test_blackout_schedule_can_be_replaced_and_extended():
+    manager = BlackoutManager([(10, 20)])
+    manager.add_scheduled_interval(30, 40)
+    assert manager.is_scheduled_blackout(15)
+    assert manager.is_scheduled_blackout(35)
+
+    manager.replace_scheduled_intervals([(50, 60)])
+    assert not manager.is_scheduled_blackout(15)
+    assert manager.is_scheduled_blackout(55)
+
+    with pytest.raises(ValueError):
+        manager.replace_scheduled_intervals([(0, 10), (5, 15)])
