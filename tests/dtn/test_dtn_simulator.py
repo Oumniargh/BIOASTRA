@@ -248,6 +248,10 @@ def test_lost_ack_retry_suppresses_duplicate_destination_delivery(tmp_path):
     assert result["acknowledged"] == 1
     assert events.count("DESTINATION_DELIVERED") == 1
     assert events.count("DUPLICATE_SUPPRESSED") == 1
+    # The receiver sends an ACK for the first delivery and resends one
+    # when the retry is recognized as a duplicate.
+    assert events.count("DESTINATION_ACK_SENT") == 1
+    assert events.count("DUPLICATE_ACK_RESENT") == 1
 
 
 def test_storage_capacity_defers_packet_without_dropping_it(tmp_path):
