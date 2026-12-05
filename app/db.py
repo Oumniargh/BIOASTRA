@@ -2,8 +2,8 @@
 """SQLite database: schema, connection helper and first-run seeding.
 
 One file (data/state/bioastra.db), no server to install. Every request opens its own short
-connection (FastAPI runs sync endpoints in a thread pool, and SQLite connections must not be
-shared between threads).
+connection. FastAPI may enter the dependency, run the endpoint, and close the connection on
+different worker threads, so each request-scoped connection allows sequential cross-thread use.
 """
 import sqlite3
 from datetime import datetime, timezone
@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS packets (            -- the delay-tolerant (DTN) queu
 
 def connect() -> sqlite3.Connection:
     DB_FILE.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_FILE, timeout=10)
+    conn = sqlite3.connect(DB_FILE, timeout=10, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")

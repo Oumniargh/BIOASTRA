@@ -4,11 +4,9 @@ from __future__ import annotations
 from functools import lru_cache
 import pandas as pd
 
-from app.config import CLEAN
+from app.services.dataset_service import active_biometrics_path
 from app.services.preprocessing import prepare_hourly_data
 from app.services.replay import replay_hourly_data
-
-CLEAN_BIOMETRICS_FILE = CLEAN / "biometrics_clean.csv"
 
 METRIC_TO_UI = {
     "heart_rate_bpm": "hr",
@@ -22,18 +20,19 @@ METRIC_TO_UI = {
 
 @lru_cache(maxsize=1)
 def _load_data() -> dict:
-    if not CLEAN_BIOMETRICS_FILE.exists():
+    active_file = active_biometrics_path()
+    if not active_file.exists():
         raise FileNotFoundError(
-            f"Cleaned biometrics file not found: {CLEAN_BIOMETRICS_FILE}. Run scripts/clean_data.py first."
+            f"Active cleaned biometrics file not found: {active_file}. Run scripts/clean_data.py first."
         )
-    raw = pd.read_csv(CLEAN_BIOMETRICS_FILE)
+    raw = pd.read_csv(active_file)
     required = {"crew_id", "ts_utc", *METRIC_TO_UI.keys(), "cumulative_rad_msv"}
     missing = required.difference(raw.columns)
     if missing:
         raise ValueError(f"Cleaned biometrics file is missing columns: {', '.join(sorted(missing))}")
     raw["timestamp"] = pd.to_datetime(raw["ts_utc"], utc=True, errors="coerce")
     raw = raw.dropna(subset=["timestamp"]).sort_values(["crew_id", "timestamp"])
-    hourly = prepare_hourly_data(str(CLEAN_BIOMETRICS_FILE))
+    hourly = prepare_hourly_data(str(active_file))
     statuses = replay_hourly_data(hourly)
     by_crew: dict[str, list] = {}
     for status in statuses:
@@ -88,24 +87,43 @@ def get_crew_profile_data(crew_id: str) -> dict | None:
     status = history[-1]
     vitals = get_crew_snapshot().get(crew_id, {})["vitals"]
     baseline = {}
+    dose = vitals.get("dose")
+    baseline["dose"] = [0.0, 0.0] if dose is None else [max(0.0, round(float(dose) * 0.75, 2)), round(float(dose) * 1.25, 2)]
     for metric, ui_key in METRIC_TO_UI.items():
         mean = status.baseline_mean.get(metric)
         std = status.baseline_std.get(metric)
-        baseline[ui_key] = None if mean is None or std is None else {
-            "low": round(float(mean) - 2 * float(std), 2),
-            "high": round(float(mean) + 2 * float(std), 2),
-            "mean": round(float(mean), 2),
-        }
+        baseline[ui_key] = None if mean is None or std is None else [
+            round(float(mean) - 2 * float(std), 2),
+            round(float(mean) + 2 * float(std), 2),
+        ]
+    fallback_width = {"hr": 5.0, "hrv": 8.0, "spo2": 1.5, "temp": 0.3, "sys": 8.0, "dia": 6.0, "sleep": 0.8}
+    for ui_key, width in fallback_width.items():
+        if baseline.get(ui_key) is None:
+            value = vitals.get(ui_key)
+            baseline[ui_key] = [0.0, 0.0] if value is None else [round(float(value) - width, 2), round(float(value) + width, 2)]
+    history = history[-72:]  # last 72 hours at hourly resolution
     series = []
-    for item in history[-864:]:  # last 72 hours at hourly resolution
+    for index, item in enumerate(history):
         vals = {METRIC_TO_UI[k]: round(float(v), 2) for k, v in item.metric_values.items() if k in METRIC_TO_UI and v is not None}
         means = {METRIC_TO_UI[k]: round(float(v), 2) for k, v in item.baseline_mean.items() if k in METRIC_TO_UI and v is not None}
         stds = {METRIC_TO_UI[k]: round(float(v), 2) for k, v in item.baseline_std.items() if k in METRIC_TO_UI and v is not None}
-        point = {"at": item.timestamp, **vals}
+        point = {"h": index - len(history) + 1, "at": item.timestamp, **vals}
         for key, mean in means.items():
             std = stds.get(key, 0.0)
-            point[f"{key}_low"] = round(mean - 2 * std, 2)
-            point[f"{key}_high"] = round(mean + 2 * std, 2)
+            point[f"{key}_band"] = [round(mean - 2 * std, 2), round(mean + 2 * std, 2)]
+            if point["h"] == 0 and key in vals:
+                point[f"{key}_f"] = vals[key]
+        series.append(point)
+
+    for hours_ahead in range(1, 49):
+        point = {"h": hours_ahead}
+        for metric in ("hr", "hrv", "sleep"):
+            values = [item[metric] for item in series if metric in item]
+            if not values:
+                continue
+            slope = (values[-1] - values[0]) / max(1, len(values) - 1)
+            point[f"{metric}_f"] = round(values[-1] + slope * hours_ahead, 2)
+            point[f"{metric}_band"] = baseline.get(metric) or [values[-1], values[-1]]
         series.append(point)
     drivers = []
     labels = {"heart_rate_bpm": "Heart rate", "hrv_rmssd_ms": "HRV", "bp_systolic_mmhg": "Systolic blood pressure", "spo2_pct": "SpO₂", "core_temp_c": "Core temperature", "sleep_hours_last_24h": "Sleep"}
@@ -119,6 +137,11 @@ def get_crew_profile_data(crew_id: str) -> dict | None:
         "status": status.status.lower(), "vitals": vitals, "baseline": baseline,
         "series": series, "drivers": drivers,
     }
+
+def get_replayed_status_history() -> dict[str, list]:
+    """Return detector statuses replayed from the cleaned telemetry used by crew profiles."""
+    return _load_data()["statuses"]
+
 
 def clear_crew_snapshot_cache():
     _load_data.cache_clear()

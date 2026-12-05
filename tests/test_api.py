@@ -2,6 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app import auth
 from app.main import app
 from app.services.detector_service import DetectorService, get_detector_service
 
@@ -9,6 +10,9 @@ from app.services.detector_service import DetectorService, get_detector_service
 @pytest.fixture
 def client(tmp_path):
     service = DetectorService(state_file=tmp_path / "state.json")
+    app.dependency_overrides[auth.current_user] = lambda: {
+        "username": "admin", "name": "Test Admin", "role": "admin", "astronaut_id": None,
+    }
     app.dependency_overrides[get_detector_service] = lambda: service
     yield TestClient(app)
     app.dependency_overrides.clear()

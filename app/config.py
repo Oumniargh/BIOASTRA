@@ -98,6 +98,8 @@ PLANNER_STATE_FILE = STATE_DIR / "planner_state.json"   # inventory + tasks + us
 
 # --- database and authentication ---
 DB_FILE = STATE_DIR / "bioastra.db"       # SQLite file (data/state/ is git-ignored)
+ACTIVE_DATASET_FILE = STATE_DIR / "active_biometrics.csv"
+ACTIVE_DATASET_META = STATE_DIR / "active_dataset.json"
 SESSION_HOURS = 12                         # how long a login token stays valid
 PASSWORD_HASH_ITERATIONS = 240_000         # PBKDF2 work factor (tests lower it to run fast)
 DEMO_PASSWORD = "bioastra"                 # password of the seeded demo accounts - change before any real use

@@ -87,6 +87,28 @@ class PlannerService:
         entry = self.plan_for(crew_id)
         return None if entry is None else entry["recommendations"]
 
+    def sync_automatic_recommendations(self, crew_id: str) -> None:
+        """Turn available app suggestions into astronaut tasks once, reserving supplies as tasks do."""
+        with self.lock:
+            entry = self.plan_for(crew_id)
+            if entry is None:
+                return
+            created = False
+            for recommendation in entry["recommendations"]:
+                if not recommendation["available"]:
+                    continue
+                self.ledger.send(
+                    crew_id,
+                    recommendation["protocol"],
+                    self.clock.now(),
+                    assigned_by="System",
+                    why=recommendation["fits_reason"],
+                    is_recommendation=True,
+                )
+                created = True
+            if created:
+                self._save()
+
     # ------------------------------------------------------------------ actions
     def send(self, crew_id: str, protocol: str, assigned_by: str = "Medical team", note: str = "") -> dict:
         """Send a protocol as a task. Refused when the astronaut's status/pattern does not match it, when it is already
@@ -119,6 +141,12 @@ class PlannerService:
             task, removed = self.ledger.complete(task_id, self.clock.now(), used)
             self._save()
             return {"task_id": task.id, "status": task.status, "removed": removed, "inventory": self.inventory.snapshot()}
+
+    def mark_not_done(self, task_id: str) -> dict:
+        with self.lock:
+            task = self.ledger.mark_not_done(task_id, self.clock.now())
+            self._save()
+            return {"task_id": task.id, "status": task.status, "not_done_at": task.not_done_at.isoformat()}
 
     def log_use(self, crew_id: str, used) -> dict:
         with self.lock:
