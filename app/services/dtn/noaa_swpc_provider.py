@@ -4,13 +4,12 @@ The feed is a live alert feed, not a historical contact-plan API. Do not use
 these live events to reinterpret old simulation timestamps.
 """
 import json
-import re
 import time
 from urllib.request import Request, urlopen
 
 
 class NoaaSwpcProvider:
-    ALERTS_URL = "https://services.swpc.noaa.gov/products/alerts.json"
+    SCALES_URL = "https://services.swpc.noaa.gov/products/noaa-scales.json"
 
     def __init__(self, cache_seconds=300, timeout_seconds=5, opener=None):
         if cache_seconds < 0 or timeout_seconds <= 0:
@@ -22,26 +21,27 @@ class NoaaSwpcProvider:
         self._last_fetch = 0.0
 
     @staticmethod
-    def _parse_alerts(payload):
-        if not isinstance(payload, list):
-            raise ValueError("Unexpected NOAA alerts response")
-        events = []
-        for item in payload:
-            if not isinstance(item, dict):
-                continue
-            message = str(item.get("message", ""))
-            matches = re.findall(r"\\bR([1-5])\\b", message.upper())
-            if not matches:
-                continue
-            severity = max(matches, key=int)
-            events.append({
-                "severity": f"R{severity}",
-                "issued": item.get("issue_datetime"),
-                "product_id": item.get("product_id"),
-                "message": message,
-                "scope": "HF_SUNLIT_SIDE",
-            })
-        return events
+    def _parse_scales(payload):
+        if not isinstance(payload, dict) or "0" not in payload:
+            raise ValueError("Unexpected NOAA scales response")
+        observed = payload["0"]
+        radio = observed.get("R") or {}
+        scale = radio.get("Scale")
+        if scale is None:
+            return []
+        try:
+            level = int(str(scale).removeprefix("R"))
+        except ValueError:
+            return []
+        if level <= 0:
+            return []
+        return [{
+            "severity": f"R{level}",
+            "date": observed.get("DateStamp"),
+            "time": observed.get("TimeStamp"),
+            "text": radio.get("Text"),
+            "scope": "HF_SUNLIT_SIDE",
+        }]
 
     def get_active_blackouts(self):
         now = time.monotonic()
@@ -49,12 +49,12 @@ class NoaaSwpcProvider:
             return list(self._cached_events)
 
         request = Request(
-            self.ALERTS_URL,
+            self.SCALES_URL,
             headers={"Accept": "application/json", "User-Agent": "BIOASTRA-DTN/1.0"},
         )
         with self.opener(request, timeout=self.timeout_seconds) as response:
             payload = json.loads(response.read().decode("utf-8"))
 
-        self._cached_events = self._parse_alerts(payload)
+        self._cached_events = self._parse_scales(payload)
         self._last_fetch = now
         return list(self._cached_events)
