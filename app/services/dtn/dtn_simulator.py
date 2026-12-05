@@ -156,6 +156,7 @@ class DTNSimulator:
                 0.0, new_time - max(self.current_time, packet.t_s)
             )
             if (packet.status == "QUEUED"
+                    and not packet.retention_expired
                     and packet.decrease_ttl(packet_elapsed)):
                 self.expired_packets.append(packet)
                 self.retry_not_before.pop(packet.packet_id, None)
@@ -213,8 +214,8 @@ class DTNSimulator:
             if event["time"] > self.current_time
         )
         candidates.extend(
-            self.current_time + packet.ttl_remaining
-            for packet in self.active_packets.values()
+            max(self.current_time, packet.t_s) + packet.ttl_remaining
+            for packet in self.selected_packets
             if packet.status == "QUEUED" and not packet.retention_expired
             and packet.ttl_remaining is not None and packet.ttl_remaining > 0
         )
