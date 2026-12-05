@@ -272,9 +272,11 @@ class DTNSimulator:
             end for _, end in self.blackout_manager.scheduled_intervals
             if end != float("inf")
         ]
+        retry_horizon = max(self.retry_not_before.values(), default=self.current_time)
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             self.current_time + self.config.packet_ttl_seconds,
+            retry_horizon + self.config.packet_ttl_seconds,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
