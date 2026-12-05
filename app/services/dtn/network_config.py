@@ -28,6 +28,11 @@ class NetworkConfig:
     # Maximum retransmission attempts
     max_retransmissions: int = 3
 
+    # Optional live NOAA observed R-scale input (disabled by default)
+    enable_noaa_blackouts: bool = False
+    noaa_cache_seconds: int = 300
+    noaa_minimum_severity: int = 1
+
     def __post_init__(self):
 
         if self.packet_ttl_seconds <= 0:
@@ -46,3 +51,7 @@ class NetworkConfig:
 
         if self.max_retransmissions < 0:
             raise ValueError("Max retransmissions cannot be negative")
+        if self.noaa_cache_seconds < 0:
+            raise ValueError("NOAA cache duration cannot be negative")
+        if not 1 <= self.noaa_minimum_severity <= 5:
+            raise ValueError("NOAA minimum severity must be between 1 and 5")
