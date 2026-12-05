@@ -135,3 +135,22 @@ def test_packet_waits_queued_until_scheduled_blackout_ends(tmp_path):
     assert result["acknowledged"] == 1
     assert len(attempts) == 1
     assert attempts[0]["time"] >= 20
+
+def test_transmission_does_not_overlap_a_scheduled_blackout(tmp_path):
+    csv_path = tmp_path / "packets.csv"
+    pd.DataFrame([packet("overlap-1", "CRITICAL")]).to_csv(csv_path, index=False)
+    simulator = DTNSimulator(
+        csv_path,
+        NetworkConfig(),
+        contact_windows=[(0, 100)],
+        blackout_intervals=[(0.005, 20)],
+    )
+
+    result = simulator.run()
+    attempts = [
+        event for event in simulator.simulation_events
+        if event["event"] == "TRANSMISSION_ATTEMPT"
+    ]
+    assert result["acknowledged"] == 1
+    assert len(attempts) == 1
+    assert attempts[0]["time"] >= 20
