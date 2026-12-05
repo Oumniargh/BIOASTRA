@@ -8,9 +8,10 @@ The central pattern is **store, carry, and forward**:
 1. A packet arrives and is stored.
 2. It waits in a queue while no suitable contact is available.
 3. The node forwards it when communication becomes possible.
-4. The sender waits for an acknowledgment (ACK).
-5. If no ACK arrives, the packet remains queued and can be retried.
-6. Once final delivery is acknowledged, the packet is marked acknowledged.
+4. The sender tracks the ACK independently from the data-link transmission.
+5. The data link becomes available after the packet's data transmission ends, even while its ACK is still pending.
+6. If no ACK arrives before the timeout, the packet remains queued and becomes eligible for retry at that timeout.
+7. Once final delivery is acknowledged, the packet is marked acknowledged.
 
 This lets communication continue despite gaps in connectivity.
 
@@ -90,9 +91,13 @@ If the external provider cannot be reached, the current manager fails open: it r
 
 TransmissionManager calculates packet transmission duration as payload size in bits divided by data rate in bits per second. It also uses configured link latency and ACK timeout to calculate when an ACK or timeout event occurs.
 
+The simulator schedules ACK and timeout events independently from data-link occupancy. Only one packet's data transmission can occupy the link at a time; once that transmission ends, another queued packet can start even if the earlier packet is still awaiting its ACK. ACK events are processed when due and can arrive while a later packet is transmitting. The packet remains QUEUED until its final ACK is processed.
+
 The simulator's ack_policy is injectable for testing. If no policy is supplied, it currently defaults to successful ACKs. Tests or future simulation scenarios can provide a policy that returns no ACK for selected attempts.
 
-When an ACK is received, the packet becomes ACKNOWLEDGED. When an ACK times out, retry metadata is updated and the packet is put back into the priority queue after a delay. The configured retry threshold starts a new retry cycle; it does not change packet status to FAILED.
+When an ACK is received, the packet becomes ACKNOWLEDGED. When an ACK times out, retry metadata is updated and the packet is put back into the priority queue. The timeout itself makes the packet eligible for retry; the simulator does not wait for a second ACK-timeout interval. The configured retry threshold starts a new retry cycle; it does not change packet status to FAILED.
+
+Pending ACK/timeout events and the data-link busy-until time are persisted in SQLite. A restarted simulator restores these events so an in-flight packet is not retransmitted prematurely and a pending ACK can still complete.
 
 The destination delivery registry is persisted separately from sender ACK state. If a packet reaches the destination but its ACK is lost, a retry is recognized by packet ID and suppressed at the destination rather than processed a second time; the destination can still acknowledge the retry. This is a simplified final-destination ACK model. It does not implement custody acknowledgments, hop-by-hop responsibility transfer, or multi-hop routing.
 
@@ -101,7 +106,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 | Component | Responsibility |
 |---|---|
 | packet.py | Packet data, the two allowed statuses, priority validation, TTL/retention, and retry scheduling metadata. |
-| packet_store.py | SQLite persistence for queued packet state and an idempotent destination-delivery registry. |
+| packet_store.py | SQLite persistence for queued packet state, pending ACK/timeout scheduler state, and an idempotent destination-delivery registry. |
 | packet_loader.py | Reads and validates cleaned CSV packet records. |
 | priority_queue.py | Orders queued packets by priority and FIFO order. |
 | network_config.py | Holds data rate, latency, TTL, ACK timeout, retry, and optional NOAA settings. |
@@ -109,7 +114,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 | transmission_manager.py | Calculates transmission and ACK/timeout timing. |
 | blackout_manager.py | Combines configured blackout intervals with applicable external blackout events. |
 | noaa_swpc_provider.py | Fetches and caches NOAA's current observed radio-blackout scale. |
-| dtn_simulator.py | Coordinates packet arrivals, queueing, contact checks, blackout checks, transmission attempts, retries, TTL, and results. |
+| dtn_simulator.py | Coordinates packet arrivals, queueing, independent ACK/timeout events, link occupancy, contact and blackout checks, retries, TTL, and results. |
 
 ## 7. Current limitations and next engineering steps
 
@@ -118,7 +123,7 @@ The destination delivery registry is persisted separately from sender ACK state.
 3. **Storage policy uses backpressure and critical reservation.** Known pending critical packets reserve capacity ahead of lower-priority arrivals. If critical traffic alone exceeds total capacity, excess packets remain in the source backlog until capacity becomes available.
 4. **NOAA is not a universal link-outage source.** Its R-scale is relevant only to applicable HF links on Earth's sunlit side. It is not a source of planned contact schedules.
 5. **Live data and historical replay are separate.** NOAA reports current conditions; reproducible historical simulations should use timestamped blackout data or configured simulation intervals.
-6. **Tests need execution.** Regression tests now cover durable state, restart recovery, lost-ACK duplicate suppression, storage backpressure, critical-priority scheduling, and blackout schedule updates, but the test suite must be run and any failures corrected before considering the changes verified.
+6. **Tests need execution.** Regression tests cover critical arrivals during transmission and ACK waits, non-overlapping data transmissions, ACKs arriving during later transmissions, lost-ACK retries, duplicate suppression, blackout/contact boundaries, critical retention, and restart recovery of pending ACK/retry state. The test suite must be run before considering the changes verified.
 
 ## 8. Summary
 
