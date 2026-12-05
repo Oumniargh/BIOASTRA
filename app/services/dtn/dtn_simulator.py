@@ -53,6 +53,9 @@ class DTNSimulator:
         self.expired_packets = []
         self.simulation_events = []
         self._capacity_blocked_ids = set()
+        self.link_busy_until = 0.0
+        self.pending_events = []
+        self.pending_ack_packet_ids = set()
 
     def load_and_select_packets(self):
         self.all_packets = self.packet_loader.load_packets()
@@ -70,6 +73,12 @@ class DTNSimulator:
         self.retry_not_before = {
             packet.packet_id: packet.retry_not_before
             for packet in self.selected_packets if packet.retry_not_before > 0
+        }
+        scheduler_state = self.packet_store.get_scheduler_state()
+        self.link_busy_until = float(scheduler_state.get("link_busy_until", 0.0))
+        self.pending_events = list(scheduler_state.get("pending_events", []))
+        self.pending_ack_packet_ids = {
+            event["packet_id"] for event in self.pending_events
         }
         return self.selected_packets
 
@@ -182,6 +191,12 @@ class DTNSimulator:
             retry_time for retry_time in self.retry_not_before.values()
             if retry_time > self.current_time
         )
+        if self.link_busy_until > self.current_time:
+            candidates.append(self.link_busy_until)
+        candidates.extend(
+            event["time"] for event in self.pending_events
+            if event["time"] > self.current_time
+        )
         candidates.extend(
             self.current_time + packet.ttl_remaining
             for packet in self.active_packets.values()
@@ -191,6 +206,61 @@ class DTNSimulator:
         candidates = [value for value in candidates if self.current_time < value <= simulation_end]
         return min(candidates) if candidates else simulation_end
 
+    def _save_scheduler_state(self):
+        self.packet_store.save_scheduler_state({
+            "link_busy_until": self.link_busy_until,
+            "pending_events": self.pending_events,
+        })
+
+    def _process_pending_events(self):
+        due = [event for event in self.pending_events if event["time"] <= self.current_time]
+        self.pending_events = [
+            event for event in self.pending_events if event["time"] > self.current_time
+        ]
+        for event in sorted(due, key=lambda item: (item["time"], item["type"])):
+            packet = self.active_packets.get(event["packet_id"])
+            self.pending_ack_packet_ids.discard(event["packet_id"])
+            if packet is None or packet.status != "QUEUED":
+                continue
+            if event["type"] == "ACK":
+                self.transmission_manager.record_acknowledgement(packet)
+                self.retry_not_before.pop(packet.packet_id, None)
+                packet.retry_not_before = 0.0
+                self.packet_store.save_packet(packet)
+                self.simulation_events.append({
+                    "time": event["time"],
+                    "event": "FINAL_ACK_RECEIVED",
+                    "packet_id": packet.packet_id,
+                })
+                continue
+
+            packet.retransmit_count += 1
+            self.simulation_events.append({
+                "time": event["time"],
+                "event": "ACK_TIMEOUT",
+                "packet_id": packet.packet_id,
+                "retransmit_count": packet.retransmit_count,
+            })
+            if packet.retransmit_count >= max(1, self.config.max_retransmissions):
+                blackout = self.blackout_manager.is_blackout(
+                    event["time"], self.link_context
+                )
+                packet.retransmit_count = 0
+                self.simulation_events.append({
+                    "time": event["time"],
+                    "event": "BLACKOUT_WAIT" if blackout else "RETRY_CYCLE_RESET",
+                    "packet_id": packet.packet_id,
+                })
+            # The timeout itself makes the packet eligible. Do not add a
+            # second ACK-timeout interval after the timeout has already elapsed.
+            if not packet.retention_expired:
+                self.retry_not_before.pop(packet.packet_id, None)
+                packet.retry_not_before = 0.0
+                self.priority_queue.add_packet(packet)
+            self.packet_store.save_packet(packet)
+
+        self._save_scheduler_state()
+
     def _attempt_transmission(self, packet):
         duration = self.transmission_manager.transmission_duration(packet)
         if not self.blackout_manager.can_transmit(
@@ -198,6 +268,7 @@ class DTNSimulator:
         ):
             self.priority_queue.add_packet(packet)
             return False
+
         attempt_number = packet.retransmit_count + 1
         ack_received = bool(self.ack_policy(packet, attempt_number))
         result = self.transmission_manager.transmit_packet(
@@ -207,6 +278,8 @@ class DTNSimulator:
             self.priority_queue.add_packet(packet)
             return False
 
+        transmission_end = self.current_time + result["transmission_time"]
+        self.link_busy_until = transmission_end
         self.simulation_events.append({
             "time": self.current_time,
             "event": "TRANSMISSION_ATTEMPT",
@@ -214,59 +287,26 @@ class DTNSimulator:
             "attempt": attempt_number,
         })
 
-        # A completed data transmission means the destination receives the
-        # bundle even if its return ACK is lost. Persist this independently so
-        # a retry can be safely suppressed at the destination.
         first_delivery = self.packet_store.record_delivery(
-            packet.packet_id, self.current_time + duration
+            packet.packet_id, transmission_end
         )
         self.simulation_events.append({
-            "time": self.current_time + duration,
+            "time": transmission_end,
             "event": "DESTINATION_DELIVERED" if first_delivery else "DUPLICATE_SUPPRESSED",
             "packet_id": packet.packet_id,
         })
 
+        event_type = "ACK" if ack_received else "TIMEOUT"
         event_time = result["ack_time"] if ack_received else result["timeout_time"]
-        self.advance_time(event_time)
-
-        if ack_received:
-            self.transmission_manager.record_acknowledgement(packet)
-            self.retry_not_before.pop(packet.packet_id, None)
-            packet.retry_not_before = 0.0
-            self.packet_store.save_packet(packet)
-            self.simulation_events.append({
-                "time": self.current_time,
-                "event": "FINAL_ACK_RECEIVED",
-                "packet_id": packet.packet_id,
-            })
-            return True
-
-        packet.retransmit_count += 1
-        self.packet_store.save_packet(packet)
-        self.simulation_events.append({
-            "time": self.current_time,
-            "event": "ACK_TIMEOUT",
+        self.pending_events.append({
+            "time": event_time,
+            "type": event_type,
             "packet_id": packet.packet_id,
-            "retransmit_count": packet.retransmit_count,
+            "attempt": attempt_number,
         })
-        if packet.retransmit_count >= max(1, self.config.max_retransmissions):
-            blackout = self.blackout_manager.is_blackout(
-                self.current_time, self.link_context
-            )
-            packet.retransmit_count = 0
-            self.simulation_events.append({
-                "time": self.current_time,
-                "event": "BLACKOUT_WAIT" if blackout else "RETRY_CYCLE_RESET",
-                "packet_id": packet.packet_id,
-            })
-
-        if not packet.retention_expired:
-            self.retry_not_before[packet.packet_id] = (
-                self.current_time + self.config.ack_timeout_seconds
-            )
-            packet.retry_not_before = self.retry_not_before[packet.packet_id]
-            self.packet_store.save_packet(packet)
-            self.priority_queue.add_packet(packet)
+        self.pending_ack_packet_ids.add(packet.packet_id)
+        self.pending_events.sort(key=lambda item: item["time"])
+        self._save_scheduler_state()
         return True
 
     def run(self):
@@ -287,20 +327,27 @@ class DTNSimulator:
             if end != float("inf")
         ]
         retry_horizon = max(self.retry_not_before.values(), default=self.current_time)
+        pending_horizon = max(
+            (event["time"] for event in self.pending_events),
+            default=self.current_time,
+        )
         simulation_end = max(
             last_arrival + self.config.packet_ttl_seconds,
             self.current_time + self.config.packet_ttl_seconds,
             retry_horizon + self.config.packet_ttl_seconds,
+            pending_horizon,
             max(finite_contact_ends, default=last_arrival),
             max(finite_blackout_ends, default=last_arrival),
         )
 
         while self.current_time <= simulation_end:
-            # New arrivals are admitted before each scheduling decision, so a
-            # newly arrived CRITICAL packet precedes waiting lower priorities.
+            self._process_pending_events()
             self.admit_arriving_packets()
+
             packet = None
-            if (self.contact_manager.is_contact_available(self.current_time)
+            link_is_free = self.current_time >= self.link_busy_until
+            if (link_is_free
+                    and self.contact_manager.is_contact_available(self.current_time)
                     and not self.blackout_manager.is_blackout(
                         self.current_time, self.link_context
                     )):
@@ -313,7 +360,7 @@ class DTNSimulator:
                 p.status == "ACKNOWLEDGED" or p.retention_expired
                 for p in self.selected_packets
             )
-            if all_resolved:
+            if all_resolved and not self.pending_events:
                 break
 
             next_time = self._next_event_time(simulation_end)
