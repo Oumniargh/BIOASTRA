@@ -53,6 +53,7 @@ class DTNSimulator:
         self.expired_packets = []
         self.simulation_events = []
         self._capacity_blocked_ids = set()
+        self._new_packet_ids = set()
         self.link_busy_until = 0.0
         self.pending_events = []
         self.pending_ack_packet_ids = set()
@@ -65,7 +66,14 @@ class DTNSimulator:
                 continue
             # Restore persisted sender state after a process restart.
             packet = self.packet_store.get_packet(source_packet.packet_id)
-            selected.append(packet if packet is not None else source_packet)
+            if packet is None:
+                # Bundle lifetime starts at creation, not storage admission.
+                source_packet.reset_for_replay()
+                source_packet.initialize_ttl(self.config.packet_ttl_seconds)
+                self._new_packet_ids.add(source_packet.packet_id)
+                selected.append(source_packet)
+            else:
+                selected.append(packet)
         priority_rank = {"CRITICAL": 0, "ADVISORY": 1, "ROUTINE": 2}
         self.selected_packets = sorted(
             selected, key=lambda packet: (packet.t_s, priority_rank[packet.priority])
@@ -119,9 +127,7 @@ class DTNSimulator:
                         })
                         self._capacity_blocked_ids.add(packet.packet_id)
                     continue
-                packet.reset_for_replay()
-                packet.initialize_ttl(self.config.packet_ttl_seconds)
-                packet.decrease_ttl(max(0.0, self.current_time - packet.t_s))
+                # TTL was initialized at packet creation during loading.
                 self.packet_store.save_packet(packet)
             else:
                 packet = already_stored
@@ -144,8 +150,13 @@ class DTNSimulator:
             raise ValueError("Simulation time cannot move backwards")
         if elapsed == 0:
             return
-        for packet in self.active_packets.values():
-            if packet.status == "QUEUED" and packet.decrease_ttl(elapsed):
+        for packet in self.selected_packets:
+            # A packet created during this interval only ages after t_s.
+            packet_elapsed = max(
+                0.0, new_time - max(self.current_time, packet.t_s)
+            )
+            if (packet.status == "QUEUED"
+                    and packet.decrease_ttl(packet_elapsed)):
                 self.expired_packets.append(packet)
                 self.retry_not_before.pop(packet.packet_id, None)
                 packet.retry_not_before = 0.0
@@ -154,7 +165,9 @@ class DTNSimulator:
                     "event": "RETENTION_EXPIRED",
                     "packet_id": packet.packet_id,
                 })
-            self.packet_store.save_packet(packet)
+            if (packet.packet_id in self.active_packets
+                    or packet.packet_id not in self._new_packet_ids):
+                self.packet_store.save_packet(packet)
         self.current_time = new_time
         self.packet_store.save_simulation_time(self.current_time)
 
@@ -257,9 +270,9 @@ class DTNSimulator:
     def _attempt_transmission(self, packet):
         duration = self.transmission_manager.transmission_duration(packet)
 
-        # Blackout status is deliberately checked for retransmissions only.
-        # The first transmission is not gated by a per-packet blackout check.
-        if packet.retransmit_count > 0 and not self.blackout_manager.can_transmit(
+        # Every attempt must fit entirely outside scheduled or applicable
+        # external blackouts, including the first transmission.
+        if not self.blackout_manager.can_transmit(
             self.current_time, duration, self.link_context
         ):
             retry_time = self.blackout_manager.next_retry_time(
@@ -299,11 +312,12 @@ class DTNSimulator:
             "attempt": attempt_number,
         })
 
+        destination_arrival = transmission_end + self.config.latency_seconds
         first_delivery = self.packet_store.record_delivery(
-            packet.packet_id, transmission_end
+            packet.packet_id, destination_arrival
         )
         self.simulation_events.append({
-            "time": transmission_end,
+            "time": destination_arrival,
             "event": "DESTINATION_DELIVERED" if first_delivery else "DUPLICATE_SUPPRESSED",
             "packet_id": packet.packet_id,
         })
@@ -311,7 +325,7 @@ class DTNSimulator:
         # not processed again, but its ACK is sent again so the sender can
         # recover when an earlier ACK was lost on the return path.
         self.simulation_events.append({
-            "time": transmission_end,
+            "time": destination_arrival,
             "event": "DESTINATION_ACK_SENT" if first_delivery else "DUPLICATE_ACK_RESENT",
             "packet_id": packet.packet_id,
             "attempt": attempt_number,
@@ -338,6 +352,18 @@ class DTNSimulator:
         first_arrival = min(packet.t_s for packet in self.selected_packets)
         saved_time = self.packet_store.get_simulation_time()
         self.current_time = max(first_arrival, saved_time or first_arrival)
+        # Account for age since creation before the first simulation step,
+        # including packets not yet admitted because storage is full.
+        for packet in self.selected_packets:
+            if packet.packet_id in self._new_packet_ids:
+                age = max(0.0, self.current_time - packet.t_s)
+                if packet.decrease_ttl(age):
+                    self.expired_packets.append(packet)
+                    self.simulation_events.append({
+                        "time": self.current_time,
+                        "event": "RETENTION_EXPIRED",
+                        "packet_id": packet.packet_id,
+                    })
         last_arrival = max(packet.t_s for packet in self.selected_packets)
         finite_contact_ends = [
             end for _, end in self.contact_manager.contact_windows
@@ -414,7 +440,10 @@ class DTNSimulator:
             "acknowledged": acknowledged,
             "failed": 0,
             "expired": expired,
-            "still_queued": total - acknowledged,
+            "still_queued": sum(
+                p.status == "QUEUED" and not p.retention_expired
+                for p in self.selected_packets
+            ),
             "transmission_attempts": len(self.transmission_manager.transmitted_packets),
             "simulation_end_time": self.current_time,
             "storage_used_bytes": self.packet_store.pending_bytes(),
