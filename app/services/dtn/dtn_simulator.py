@@ -85,7 +85,21 @@ class DTNSimulator:
             already_stored = self.packet_store.get_packet(packet.packet_id)
             if already_stored is None:
                 used = self.packet_store.pending_bytes()
-                if used + packet.payload_bytes > self.config.storage_capacity_bytes:
+                reserved_for_critical = 0
+                if packet.priority != "CRITICAL":
+                    reserved_for_critical = sum(
+                        candidate.payload_bytes
+                        for candidate in self.selected_packets
+                        if candidate.priority == "CRITICAL"
+                        and candidate.packet_id not in self.active_packets
+                        and candidate.status == "QUEUED"
+                        and not candidate.retention_expired
+                        and self.packet_store.get_packet(candidate.packet_id) is None
+                    )
+                    reserved_for_critical = min(
+                        reserved_for_critical, self.config.storage_capacity_bytes
+                    )
+                if used + packet.payload_bytes + reserved_for_critical > self.config.storage_capacity_bytes:
                     if packet.packet_id not in self._capacity_blocked_ids:
                         self.simulation_events.append({
                             "time": self.current_time,
