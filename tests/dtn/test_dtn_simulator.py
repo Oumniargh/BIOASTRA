@@ -507,17 +507,23 @@ def test_noncritical_bundle_ttl_runs_while_waiting_for_storage(tmp_path):
 
 def test_bundle_ttl_starts_at_creation_before_later_arrival(tmp_path):
     csv_path = tmp_path / "packets.csv"
-    write_packets(csv_path, [packet("already-old", "ROUTINE", t_s=5)])
+    write_packets(csv_path, [
+        packet("created-first", "CRITICAL", t_s=0),
+        packet("created-later", "ROUTINE", t_s=5),
+    ])
     simulator = DTNSimulator(
         csv_path,
         NetworkConfig(packet_ttl_seconds=2),
-        contact_windows=[(0, float("inf"))],
+        contact_windows=[],
     )
     result = simulator.run()
 
+    routine = next(p for p in simulator.selected_packets
+                   if p.packet_id == "created-later")
+    assert routine.retention_expired is True
     assert result["expired"] == 1
     assert result["acknowledged"] == 0
-    assert result["still_queued"] == 0
+    assert result["still_queued"] == 1
 
 
 def test_destination_delivery_includes_one_way_propagation_delay(tmp_path):
